@@ -17,19 +17,16 @@ export async function loginRequest({ loginIdentifier, password }) {
     headers: {
       'Content-Type': 'application/json',
     },
-    // Đóng gói tài khoản và mật khẩu thành chuỗi JSON
     body: JSON.stringify({
-      loginIdentifier: loginIdentifier, // Email hoặc mã số cán bộ
-      password: password, // Mật khẩu
+      loginIdentifier: loginIdentifier, 
+      password: password, 
     }),
   });
 
   // Đọc dữ liệu JSON máy chủ trả về
   const result = await response.json();
 
-  // Kiểm tra: nếu HTTP báo lỗi hoặc backend trả statusCode khác 200
   if (!response.ok || (result.statusCode && result.statusCode !== 200)) {
-    // Lấy câu thông báo lỗi từ backend để báo cho người dùng
     throw new Error(result.message || 'Tài khoản hoặc mật khẩu không chính xác!');
   }
 

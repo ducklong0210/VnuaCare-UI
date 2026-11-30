@@ -26,6 +26,7 @@ const INITIAL_FORM = {
 export default function SearchDoctorList() {
     // Dữ liệu danh sách bác sĩ, chuyên khoa và tài khoản người dùng
     const [doctors, setDoctors] = useState([]); // Mảng danh sách bác sĩ hiển thị trên bảng
+    const [assignedDoctors, setAssignedDoctors] = useState([]); // Danh sách đầy đủ bác sĩ (mọi trang) để đối chiếu tài khoản đã gắn
     const [specialties, setSpecialties] = useState([]); // Mảng danh mục chuyên khoa y tế (cho dropdown lọc & form)
     const [usersList, setUsersList] = useState([]); // Mảng danh sách tài khoản (Role DOCTOR) để liên kết khi tạo bác sĩ
     const [loading, setLoading] = useState(false); // Trạng thái đang tải bảng bác sĩ (true = đang tải)
@@ -33,6 +34,7 @@ export default function SearchDoctorList() {
 
     // Bộ lọc tìm kiếm và phân trang
     const [search, setSearch] = useState(''); // Chuỗi từ khóa tìm kiếm (tên, mã bác sĩ, chứng chỉ hành nghề)
+    const [debouncedSearch, setDebouncedSearch] = useState(''); // Từ khóa đã trễ 300ms để tránh gọi API liên tục khi gõ
     const [selectedSpecialty, setSelectedSpecialty] = useState('ALL'); // ID chuyên khoa đang chọn lọc ('ALL' = tất cả)
     const [pageNumber, setPageNumber] = useState(1); // Số trang hiện tại (bắt đầu từ 1)
     const [pageSize, setPageSize] = useState(10); // Số dòng bác sĩ hiển thị trên mỗi trang
@@ -88,6 +90,13 @@ export default function SearchDoctorList() {
         };
     }, []);
 
+    // Trễ 300ms khi gõ từ khóa tìm kiếm để tránh gửi API trên từng phím bấm
+    useEffect(() => {
+        const trimmed = search.trim();
+        const timer = setTimeout(() => setDebouncedSearch(trimmed), trimmed ? 300 : 0);
+        return () => clearTimeout(timer);
+    }, [search]);
+
     // Tải danh sách bác sĩ theo bộ lọc và phân trang
     useEffect(() => {
         let isCancelled = false;
@@ -98,7 +107,7 @@ export default function SearchDoctorList() {
 
             try {
                 const res = await DoctorService.getDoctors({
-                    textSearch: search.trim(),
+                    textSearch: debouncedSearch,
                     specialtyId: selectedSpecialty,
                     pageNumber: pageNumber,
                     pageSize: pageSize,
@@ -123,15 +132,23 @@ export default function SearchDoctorList() {
         return () => {
             isCancelled = true;
         };
-    }, [search, selectedSpecialty, pageNumber, pageSize, refreshKey]);
+    }, [debouncedSearch, selectedSpecialty, pageNumber, pageSize, refreshKey]);
 
-    // Mở form thêm mới bác sĩ
+    // Mở form thêm mới bác sĩ (tải đủ danh sách user DOCTOR và toàn bộ bác sĩ mọi trang để khóa đúng tài khoản đã gắn)
     const handleOpenCreate = async () => {
         try {
-            const data = await DoctorService.getUserSelect(ROLES.DOCTOR);
-            setUsersList(data || []);
+            const [userRes, allDoctorsRes] = await Promise.allSettled([
+                DoctorService.getUserSelect(ROLES.DOCTOR),
+                DoctorService.getDoctors({ pageNumber: 1, pageSize: 1000 }),
+            ]);
+            if (userRes.status === 'fulfilled') {
+                setUsersList(userRes.value || []);
+            }
+            if (allDoctorsRes.status === 'fulfilled') {
+                setAssignedDoctors(allDoctorsRes.value?.items || []);
+            }
         } catch {
-            // Bỏ qua lỗi tải danh sách user
+            // Bỏ qua lỗi tải danh mục phụ
         }
 
         setFormData({
@@ -333,7 +350,7 @@ export default function SearchDoctorList() {
                 modalError={modalError}
                 specialties={specialties}
                 usersList={usersList}
-                doctors={doctors}
+                doctors={assignedDoctors.length > 0 ? assignedDoctors : doctors}
             />
 
             {/* Modal Xác nhận Xóa bác sĩ */}

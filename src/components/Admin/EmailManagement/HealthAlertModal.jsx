@@ -120,7 +120,8 @@ export default function HealthAlertModal({ isOpen, onClose, onAlertSent, showToa
 
   // Gửi email cảnh báo hàng loạt theo đợt khám đang chọn (hoặc tất cả đợt)
   const handleSendBatch = async () => {
-    if (declinedRecords.length === 0) {
+    const unsent = declinedRecords.filter((item) => !item.alertSentAt).length;
+    if (declinedRecords.length === 0 || (!forceResend && unsent === 0)) {
       return;
     }
 
@@ -210,7 +211,7 @@ export default function HealthAlertModal({ isOpen, onClose, onAlertSent, showToa
                 type="button"
                 className="btn btn-primary"
                 onClick={handleSendBatch}
-                disabled={isBusy || declinedRecords.length === 0}
+                disabled={isBusy || declinedRecords.length === 0 || (!forceResend && unsentCount === 0)}
               >
                 <IconMail size={15} />
                 <span>

@@ -30,8 +30,9 @@ export default function DashboardManager() {
   // Danh sách hồ sơ khám dùng để tính tỷ lệ cho khung thống kê và bảng hồ sơ gần đây
   const [records, setRecords] = useState([]); // Mảng các hồ sơ khám lấy từ Backend
 
-  // Trạng thái tải dữ liệu
+  // Trạng thái tải dữ liệu và lỗi kết nối
   const [loading, setLoading] = useState(false); // Trạng thái đang tải số liệu tổng quan
+  const [error, setError] = useState(''); // Thông báo lỗi khi không thể tải số liệu từ Backend
   const [refreshKey, setRefreshKey] = useState(0); // Biến đếm tăng thêm khi bấm nút "Làm mới" để kích hoạt gọi lại API
 
   // Kiểm tra vai trò hiện tại có quyền mở tab đích khi bấm vào thẻ KPI hay không
@@ -48,6 +49,7 @@ export default function DashboardManager() {
 
     const loadDashboardStats = async () => {
       setLoading(true);
+      setError('');
 
       // Gọi song song 4 API cùng lúc để tăng tốc độ tải Dashboard
       const [staffRes, doctorRes, recordRes, campaignRes] = await Promise.allSettled([
@@ -58,6 +60,11 @@ export default function DashboardManager() {
       ]);
 
       if (!isCancelled) {
+        const failedRes = [staffRes, doctorRes, recordRes].filter((r) => r.status === 'rejected');
+        if (failedRes.length > 0) {
+          setError(failedRes[0].reason?.message || 'Không thể tải đầy đủ số liệu thống kê từ máy chủ.');
+        }
+
         setTotalStaffs(staffRes.status === 'fulfilled' ? staffRes.value?.totalCount || 0 : 0);
         setTotalDoctors(doctorRes.status === 'fulfilled' ? doctorRes.value?.totalCount || 0 : 0);
 
@@ -115,6 +122,13 @@ export default function DashboardManager() {
           </button>
         </div>
       </div>
+
+      {/* Thông báo lỗi nếu mất kết nối API */}
+      {error && (
+        <div className="alert-tag danger" role="alert" style={{ marginBottom: '12px' }}>
+          {error}
+        </div>
+      )}
 
       {/* Dải thẻ chỉ số tổng quan thật (KPI Cards) */}
       <div className="metrics-strip">

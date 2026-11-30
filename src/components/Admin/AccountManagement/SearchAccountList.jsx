@@ -28,6 +28,7 @@ export default function SearchAccountList() {
 
     // Bộ lọc tìm kiếm & Phân trang
     const [search, setSearch] = useState(''); // Chuỗi từ khóa tìm kiếm (username, email)
+    const [debouncedSearch, setDebouncedSearch] = useState(''); // Từ khóa đã trễ 300ms để tránh gọi API liên tục khi gõ
     const [role, setRole] = useState('ALL'); // Mã vai trò đang chọn lọc ('ALL' = tất cả, SUPER_ADMIN, HEALTH_ADMIN, DOCTOR, STAFF)
     const [pageNumber, setPageNumber] = useState(1); // Số trang hiện tại (bắt đầu từ 1)
     const [pageSize, setPageSize] = useState(10); // Số dòng tài khoản hiển thị trên mỗi trang
@@ -52,6 +53,13 @@ export default function SearchAccountList() {
     const [deletingUser, setDeletingUser] = useState(null); // Đối tượng tài khoản đang chờ xác nhận xóa (null = đóng hộp thoại)
     const [deleteLoading, setDeleteLoading] = useState(false); // Trạng thái đang gọi API xóa tài khoản
 
+    // Trễ 300ms khi gõ từ khóa tìm kiếm để giảm số request gửi lên Backend
+    useEffect(() => {
+        const trimmed = search.trim();
+        const timer = setTimeout(() => setDebouncedSearch(trimmed), trimmed ? 300 : 0);
+        return () => clearTimeout(timer);
+    }, [search]);
+
     // Tải danh sách người dùng mỗi khi bộ lọc thay đổi hoặc sau khi thêm/sửa/xóa
     useEffect(() => {
         let isCancelled = false;
@@ -62,7 +70,7 @@ export default function SearchAccountList() {
 
             try {
                 const data = await AccountService.getAccounts({
-                    textSearch: search.trim(),
+                    textSearch: debouncedSearch,
                     role: role,
                     pageNumber: pageNumber,
                     pageSize: pageSize,
@@ -87,7 +95,7 @@ export default function SearchAccountList() {
         return () => {
             isCancelled = true;
         };
-    }, [search, role, pageNumber, pageSize, refreshKey]);
+    }, [debouncedSearch, role, pageNumber, pageSize, refreshKey]);
 
     // Mở modal tạo mới tài khoản
     const handleOpenCreate = () => {

@@ -27,6 +27,7 @@ const INITIAL_FORM = {
   generalConclusion: '', // Kết luận chung
   recommendations: '', // Lời dặn
   concludedByDoctorId: '', // Bác sĩ kết luận
+  concludedAt: null, // Thời điểm kết luận hồ sơ
   status: 'PENDING', // Trạng thái
   reportPdfUrl: '', // Đường dẫn PDF
   staffName: '', // Tên cán bộ
@@ -51,6 +52,7 @@ export default function SearchHealthRecordList() {
 
   // Bộ lọc tìm kiếm và phân trang
   const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [selectedCampaign, setSelectedCampaign] = useState('ALL');
   const [selectedDepartment, setSelectedDepartment] = useState('ALL');
   const [selectedClassification, setSelectedClassification] = useState('ALL');
@@ -122,6 +124,13 @@ export default function SearchHealthRecordList() {
     };
   }, []);
 
+  // Trễ 300ms khi gõ từ khóa tìm kiếm để giảm tải cho API lọc hồ sơ
+  useEffect(() => {
+    const trimmed = search.trim();
+    const timer = setTimeout(() => setDebouncedSearch(trimmed), trimmed ? 300 : 0);
+    return () => clearTimeout(timer);
+  }, [search]);
+
   // 2. Tải danh sách hồ sơ khám khi thay đổi bộ lọc / phân trang
   useEffect(() => {
     let isCancelled = false;
@@ -132,7 +141,7 @@ export default function SearchHealthRecordList() {
 
       try {
         const res = await HealthRecordService.getHealthRecords({
-          textSearch: search.trim(),
+          textSearch: debouncedSearch,
           campaignId: selectedCampaign,
           departmentId: selectedDepartment,
           status: selectedStatus,
@@ -160,17 +169,18 @@ export default function SearchHealthRecordList() {
     return () => {
       isCancelled = true;
     };
-  }, [search, selectedCampaign, selectedDepartment, selectedStatus, selectedClassification, pageNumber, pageSize, refreshKey]);
+  }, [debouncedSearch, selectedCampaign, selectedDepartment, selectedStatus, selectedClassification, pageNumber, pageSize, refreshKey]);
 
   // Cập nhật từng trường trong form Thêm / Sửa
   const handleFormChange = (field, value) => {
     setFormData((currentForm) => ({ ...currentForm, [field]: value }));
   };
 
-  // Mở modal tạo hồ sơ mới
+  // Mở modal tạo hồ sơ mới (lấy ngày theo giờ địa phương để không bị lệch lùi 1 ngày do UTC)
   const handleOpenCreate = () => {
-    const todayStr = new Date().toISOString().split('T')[0];
-    const defaultSid = `SID-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+    const now = new Date();
+    const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    const defaultSid = `SID-${now.getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
 
     setFormData({
       ...INITIAL_FORM,
@@ -196,6 +206,7 @@ export default function SearchHealthRecordList() {
       generalConclusion: rec.generalConclusion || '',
       recommendations: rec.recommendations || rec.recommentdations || '',
       concludedByDoctorId: rec.concludedByDoctorId ? String(rec.concludedByDoctorId) : '',
+      concludedAt: rec.concludedAt || null,
       status: rec.status || 'PENDING',
       reportPdfUrl: rec.reportPdfUrl || '',
       staffName: rec.staffName || '',
@@ -248,10 +259,16 @@ export default function SearchHealthRecordList() {
       } else if (modalMode === ModelMode.EDIT) {
         if (!commonFields.sidCode) return setModalError('Mã vạch hồ sơ (SID) không được để trống');
 
+        // Chỉ ghi thời điểm kết luận khi hồ sơ đã ở trạng thái COMPLETED (tránh ghi đè khi hồ sơ vẫn PENDING/IN_PROGRESS)
+        const resolvedConcludedAt =
+          commonFields.status === 'COMPLETED'
+            ? formData.concludedAt || new Date().toISOString()
+            : null;
+
         await HealthRecordService.updateHealthRecord({
           recordId: formData.recordId,
           ...commonFields,
-          concludedAt: new Date().toISOString(),
+          concludedAt: resolvedConcludedAt,
         });
         showToast('Cập nhật hồ sơ khám thành công!');
       }

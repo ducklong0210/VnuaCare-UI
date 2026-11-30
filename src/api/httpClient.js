@@ -6,9 +6,9 @@
 // Đọc địa chỉ máy chủ API từ file môi trường (.env) và xóa dấu "/" thừa ở cuối chuỗi (tránh lỗi //api/...)
 export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
 
-// Tạo bộ header mặc định kèm thẻ xác thực JWT (chỉ gắn Authorization khi đã có token)
+// Tạo bộ header mặc định kèm thẻ xác thực JWT (đọc từ localStorage hoặc sessionStorage)
 export function getAuthHeaders() {
-  const token = localStorage.getItem('accessToken');
+  const token = localStorage.getItem('accessToken') || sessionStorage.getItem('accessToken');
   const headers = {
     'Content-Type': 'application/json',
   };
@@ -18,6 +18,18 @@ export function getAuthHeaders() {
   }
 
   return headers;
+}
+
+// Xóa sạch phiên đăng nhập ở cả localStorage và sessionStorage rồi thông báo cho AuthProvider
+function clearAuthSessionOnUnauthorized() {
+  localStorage.removeItem('user');
+  localStorage.removeItem('accessToken');
+  sessionStorage.removeItem('user');
+  sessionStorage.removeItem('accessToken');
+
+  if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+    window.dispatchEvent(new Event('vnuacare:unauthorized'));
+  }
 }
 
 // Đọc và chuẩn hóa thông báo lỗi tiếng Việt từ các kiểu JSON lỗi do Backend .NET trả về
@@ -86,8 +98,9 @@ export async function apiRequest(path, options = {}) {
   // Gửi yêu cầu tới Backend
   const response = await fetch(endpoint, fetchOptions);
 
-  // Kiểm tra lỗi 401: phiên đăng nhập hết hạn hoặc chưa đăng nhập
+  // Kiểm tra lỗi 401: phiên đăng nhập hết hạn hoặc chưa đăng nhập -> tự xóa phiên cũ
   if (response.status === 401) {
+    clearAuthSessionOnUnauthorized();
     throw new Error('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại!');
   }
 

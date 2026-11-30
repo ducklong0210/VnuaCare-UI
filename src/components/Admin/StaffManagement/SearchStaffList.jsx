@@ -30,6 +30,7 @@ const INITIAL_FORM = {
 export default function SearchStaffList() {
     // Dữ liệu danh sách cán bộ, phòng ban và tài khoản người dùng
     const [staffs, setStaffs] = useState([]); // Mảng danh sách cán bộ hiển thị trên bảng
+    const [assignedStaffs, setAssignedStaffs] = useState([]); // Danh sách đầy đủ cán bộ (mọi trang) để đối chiếu tài khoản đã gắn
     const [departments, setDepartments] = useState([]); // Mảng danh mục khoa/phòng ban (cho dropdown lọc & form)
     const [usersList, setUsersList] = useState([]); // Mảng danh sách tài khoản (Role STAFF) để liên kết khi tạo cán bộ
     const [loading, setLoading] = useState(false); // Trạng thái đang tải bảng cán bộ (true = đang tải)
@@ -37,6 +38,7 @@ export default function SearchStaffList() {
 
     // Bộ lọc tìm kiếm và phân trang
     const [search, setSearch] = useState(''); // Chuỗi từ khóa tìm kiếm (tên, mã cán bộ, SĐT, email)
+    const [debouncedSearch, setDebouncedSearch] = useState(''); // Từ khóa đã trễ 300ms để tránh gọi API liên tục khi gõ
     const [selectedDepartment, setSelectedDepartment] = useState('ALL'); // ID khoa/phòng đang chọn lọc ('ALL' = tất cả)
     const [pageNumber, setPageNumber] = useState(1); // Số trang hiện tại (bắt đầu từ 1)
     const [pageSize, setPageSize] = useState(10); // Số dòng cán bộ hiển thị trên mỗi trang
@@ -92,6 +94,13 @@ export default function SearchStaffList() {
         };
     }, []);
 
+    // Trễ 300ms khi gõ từ khóa tìm kiếm để tránh gửi API trên từng phím bấm
+    useEffect(() => {
+        const trimmed = search.trim();
+        const timer = setTimeout(() => setDebouncedSearch(trimmed), trimmed ? 300 : 0);
+        return () => clearTimeout(timer);
+    }, [search]);
+
     // Tải danh sách cán bộ theo bộ lọc và phân trang
     useEffect(() => {
         let isCancelled = false;
@@ -102,7 +111,7 @@ export default function SearchStaffList() {
 
             try {
                 const res = await StaffService.getStaffs({
-                    textSearch: search.trim(),
+                    textSearch: debouncedSearch,
                     departmentId: selectedDepartment,
                     pageNumber: pageNumber,
                     pageSize: pageSize,
@@ -127,15 +136,23 @@ export default function SearchStaffList() {
         return () => {
             isCancelled = true;
         };
-    }, [search, selectedDepartment, pageNumber, pageSize, refreshKey]);
+    }, [debouncedSearch, selectedDepartment, pageNumber, pageSize, refreshKey]);
 
-    // Mở form thêm mới cán bộ
+    // Mở form thêm mới cán bộ (tải đủ danh sách user STAFF và toàn bộ cán bộ mọi trang để khóa đúng tài khoản đã gắn)
     const handleOpenCreate = async () => {
         try {
-            const data = await StaffService.getUserSelect(ROLES.STAFF);
-            setUsersList(data || []);
+            const [userRes, allStaffsRes] = await Promise.allSettled([
+                StaffService.getUserSelect(ROLES.STAFF),
+                StaffService.getStaffs({ pageNumber: 1, pageSize: 1000 }),
+            ]);
+            if (userRes.status === 'fulfilled') {
+                setUsersList(userRes.value || []);
+            }
+            if (allStaffsRes.status === 'fulfilled') {
+                setAssignedStaffs(allStaffsRes.value?.items || []);
+            }
         } catch {
-            // Bỏ qua lỗi tải danh sách user
+            // Bỏ qua lỗi tải danh mục phụ
         }
 
         setFormData({
@@ -361,7 +378,7 @@ export default function SearchStaffList() {
                 modalError={modalError}
                 departments={departments}
                 usersList={usersList}
-                staffs={staffs}
+                staffs={assignedStaffs.length > 0 ? assignedStaffs : staffs}
             />
 
             {/* Modal Xác nhận Xóa cán bộ */}

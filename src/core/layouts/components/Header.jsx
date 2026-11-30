@@ -12,8 +12,8 @@ export default function Header({ mobileMenuOpen = false, onToggleMobileMenu }) {
   const { user, logout } = useAuth();
   const { navigate } = useNavigation();
 
-  // Chữ cái đầu tên user làm avatar và chuẩn hóa vai trò chữ hoa
-  const displayName = user?.fullName || user?.username || 'Cán bộ y tế';
+  // Chữ cái đầu tên user làm avatar và chuẩn hóa vai trò chữ hoa (hỗ trợ cả fullName lẫn fullname từ API)
+  const displayName = user?.fullName || user?.fullname || user?.username || 'Cán bộ y tế';
   const userInitial = displayName[0].toUpperCase();
   const normalizedRole = (user?.role || '').toUpperCase();
 

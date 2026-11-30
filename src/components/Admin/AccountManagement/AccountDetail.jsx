@@ -4,7 +4,7 @@
 //
 
 import { IconClose } from '../../SupportAgent/Icons.jsx';
-import { ModelMode } from '../../../utils/index.js'
+import { ModelMode, ROLES, ROLE_LABELS } from '../../../utils/index.js';
 
 export default function AccountDetail({
   modalMode,
@@ -94,10 +94,10 @@ export default function AccountDetail({
                 value={formData.role}
                 onChange={(e) => onFormChange('role', e.target.value)}
               >
-                <option value="STAFF">Cán bộ</option>
-                <option value="DOCTOR">Bác sĩ</option>
-                <option value="HEALTH_ADMIN">Quản trị y tế</option>
-                <option value="SUPER_ADMIN">Quản trị cấp cao</option>
+                <option value={ROLES.STAFF}>{ROLE_LABELS[ROLES.STAFF]}</option>
+                <option value={ROLES.DOCTOR}>{ROLE_LABELS[ROLES.DOCTOR]}</option>
+                <option value={ROLES.HEALTH_ADMIN}>{ROLE_LABELS[ROLES.HEALTH_ADMIN]}</option>
+                <option value={ROLES.SUPER_ADMIN}>{ROLE_LABELS[ROLES.SUPER_ADMIN]}</option>
               </select>
             </div>
 

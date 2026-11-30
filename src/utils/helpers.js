@@ -75,7 +75,8 @@ export function evaluateBmi(bmiValue) {
 export function evaluateBloodPressure(systolic, diastolic) {
   const sys = Number(systolic) || 0;
   const dia = Number(diastolic) || 0;
-  if (sys === 0 && dia === 0) {
+  // Chỉ đánh giá khi đã nhập đủ cả huyết áp tâm thu và tâm trương (> 0)
+  if (sys <= 0 || dia <= 0) {
     return null;
   }
 
@@ -111,7 +112,7 @@ export function getClassificationMeta(classification) {
 export function getStatusMeta(status) {
   const code = (status || '').toUpperCase();
   if (code === 'COMPLETED') {
-    return { label: 'Đã kết luận', tone: 'completed' };
+    return { label: 'Đã hoàn thành', tone: 'completed' };
   }
   if (code === 'IN_PROGRESS') {
     return { label: 'Đang khám', tone: 'in_progress' };

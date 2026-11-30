@@ -4,6 +4,7 @@
 //
 
 import { IconSearch, IconRefreshCw } from '../../SupportAgent/Icons.jsx';
+import { ROLES, ROLE_LABELS } from '../../../utils/index.js';
 
 
 export default function AccountFilter({
@@ -31,10 +32,10 @@ export default function AccountFilter({
         onChange={onRoleChange}
       >
         <option value="ALL">Tất cả vai trò</option>
-        <option value="SUPER_ADMIN">SUPER ADMIN</option>
-        <option value="HEALTH_ADMIN">HEALTH ADMIN</option>
-        <option value="DOCTOR">DOCTOR</option>
-        <option value="STAFF">STAFF</option>
+        <option value={ROLES.SUPER_ADMIN}>{ROLE_LABELS[ROLES.SUPER_ADMIN]}</option>
+        <option value={ROLES.HEALTH_ADMIN}>{ROLE_LABELS[ROLES.HEALTH_ADMIN]}</option>
+        <option value={ROLES.DOCTOR}>{ROLE_LABELS[ROLES.DOCTOR]}</option>
+        <option value={ROLES.STAFF}>{ROLE_LABELS[ROLES.STAFF]}</option>
       </select>
 
       <button

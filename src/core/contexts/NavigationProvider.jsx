@@ -8,10 +8,10 @@ import { NavigationContext } from './navigationContext.js';
 import { ROLES } from '../../utils/index.js';
 
 function getDefaultTab() {
-  const token = localStorage.getItem('accessToken');
+  const token = localStorage.getItem('accessToken') || sessionStorage.getItem('accessToken');
   if (!token) return 'home';
   try {
-    const savedUser = JSON.parse(localStorage.getItem('user') || 'null');
+    const savedUser = JSON.parse(localStorage.getItem('user') || sessionStorage.getItem('user') || 'null');
     if ((savedUser?.role || '').toUpperCase() === ROLES.STAFF) {
       return 'staff-portal';
     }

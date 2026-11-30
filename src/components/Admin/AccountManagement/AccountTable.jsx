@@ -38,7 +38,7 @@ export default function AccountTable({
           <tbody>
             {loading && (
               <tr>
-                <td colSpan={6} className="empty-cell">
+                <td colSpan={7} className="empty-cell">
                   <div className="empty-wrap">
                     <span className="empty-title">Đang tải dữ liệu...</span>
                   </div>
@@ -48,7 +48,7 @@ export default function AccountTable({
 
             {!loading && error && (
               <tr>
-                <td colSpan={6} className="empty-cell">
+                <td colSpan={7} className="empty-cell">
                   <div className="empty-wrap">
                     <span className="empty-title text-danger">Đã xảy ra lỗi</span>
                     <p className="empty-desc">{error}</p>
@@ -59,7 +59,7 @@ export default function AccountTable({
 
             {!loading && !error && users.length === 0 && (
               <tr>
-                <td colSpan={6} className="empty-cell">
+                <td colSpan={7} className="empty-cell">
                   <div className="empty-wrap">
                     <span className="empty-title">Không có dữ liệu người dùng</span>
                     <p className="empty-desc">Hệ thống chưa tìm thấy dữ liệu phù hợp với bộ lọc hiện tại.</p>
@@ -77,7 +77,7 @@ export default function AccountTable({
                   <td>{u.email || '—'}</td>
                   <td>{u.fullName || '—'} </td>
                   <td>
-                    <span className="tag-badge">{ROLE_LABELS[u.role]}</span>
+                    <span className="tag-badge">{ROLE_LABELS[(u.role || '').toUpperCase()] || u.role || '—'}</span>
                   </td>
                   <td>
                     {u.isActive ? (

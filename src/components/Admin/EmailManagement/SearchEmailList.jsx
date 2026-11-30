@@ -19,6 +19,7 @@ export default function SearchEmailList() {
 
   // Bộ lọc tìm kiếm và phân trang
   const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [sentStatus, setSentStatus] = useState('ALL');
   const [referenceType, setReferenceType] = useState('ALL');
   const [fromDate, setFromDate] = useState('');
@@ -39,6 +40,13 @@ export default function SearchEmailList() {
     setTimeout(() => setToast(''), 3500);
   };
 
+  // Trễ 300ms khi gõ từ khóa tìm kiếm để giảm số request lọc nhật ký email
+  useEffect(() => {
+    const trimmed = search.trim();
+    const timer = setTimeout(() => setDebouncedSearch(trimmed), trimmed ? 300 : 0);
+    return () => clearTimeout(timer);
+  }, [search]);
+
   // Tải danh sách nhật ký email mỗi khi bộ lọc, phân trang hoặc refreshKey thay đổi
   useEffect(() => {
     let isCancelled = false;
@@ -49,7 +57,7 @@ export default function SearchEmailList() {
 
       try {
         const data = await EmailService.getEmailLogs({
-          textSearch: search,
+          textSearch: debouncedSearch,
           sentStatus: sentStatus,
           referenceType: referenceType,
           fromDate: fromDate,
@@ -77,7 +85,7 @@ export default function SearchEmailList() {
     return () => {
       isCancelled = true;
     };
-  }, [search, sentStatus, referenceType, fromDate, toDate, pageNumber, pageSize, refreshKey]);
+  }, [debouncedSearch, sentStatus, referenceType, fromDate, toDate, pageNumber, pageSize, refreshKey]);
 
   // Đặt lại toàn bộ điều kiện lọc về mặc định
   const handleResetFilter = () => {

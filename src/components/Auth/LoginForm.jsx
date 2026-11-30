@@ -35,8 +35,8 @@ function LoginForm() {
         password: password,
       });
 
-      // Lưu thông tin đăng nhập rồi điều hướng đúng màn hình theo vai trò
-      login(data);
+      // Lưu thông tin đăng nhập (có tôn trọng checkbox Duy trì đăng nhập) rồi điều hướng đúng màn hình theo vai trò
+      login(data, remember);
       const role = (data?.role || '').toUpperCase();
       navigate(role === ROLES.STAFF ? 'staff-portal' : 'dashboard');
     } catch (error) {
