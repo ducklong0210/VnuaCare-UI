@@ -13,35 +13,10 @@ import DoctorManagerPage from '../pages/doctor-manager/DoctorManagerPage.jsx';
 import UserManagerPage from '../pages/user-manager/UserManagerPage.jsx';
 import HealthRecordsPage from '../pages/health-records/HealthRecordsPage.jsx';
 import StaffManagerPage from '../pages/staff-manager/StaffManagerPage.jsx';
+import CampaignManagerPage from '../pages/campaign-manager/CampaignManagerPage.jsx';
 import EmailManagerPage from '../pages/email-manager/EmailManagerPage.jsx';
 import SettingsAdmin from '../pages/settings/SettingsAdmin.jsx';
 import StaffPortalPage from '../pages/staff-portal/StaffPortalPage.jsx';
-import MainLayout from '../core/layouts/MainLayout.jsx';
-
-function PlaceholderPage({ tabId, title, apiRoute }) {
-  return (
-    <MainLayout activeTab={tabId}>
-      <div className="admin-page-container">
-        <div className="page-header-row">
-          <div>
-            <h2 className="main-title">{title}</h2>
-            <span className="main-desc">Phân hệ quản trị đang trong tiến trình chuẩn bị dữ liệu</span>
-          </div>
-        </div>
-        <div className="panel-card">
-          <div className="empty-cell">
-            <div className="empty-wrap">
-              <span className="empty-title">Chức năng {title}</span>
-              <p className="empty-desc">
-                Sẵn sàng kết nối với API: <code>{apiRoute}</code>
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </MainLayout>
-  );
-}
 
 // Kiểm tra vai trò hiện tại có được phép vào tab tương ứng không (mặc định từ chối nếu tab không có trong MENU_ITEMS)
 function canAccessTab(tabId, userRole) {
@@ -84,14 +59,14 @@ function AppRouter() {
       return <UserManagerPage />;
     case 'records':
       return <HealthRecordsPage />;
+    case 'campaigns':
+      return <CampaignManagerPage />;
     case 'staffs':
       return <StaffManagerPage />;
     case 'emails':
       return <EmailManagerPage />;
     case 'settings':
       return <SettingsAdmin />;
-    case 'campaigns':
-      return <PlaceholderPage tabId="campaigns" title="Đợt khám sức khỏe" apiRoute="POST /api/v1/campaigns/filter" />;
     case 'dashboard':
     default:
       return <DashboardPage />;

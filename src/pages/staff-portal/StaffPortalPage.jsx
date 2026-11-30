@@ -1,6 +1,6 @@
 //
 // Trang Cổng Tra Cứu Hồ Sơ Sức Khỏe dành riêng cho Cán bộ / Giảng viên (vai trò STAFF)
-// Hiển thị trực tiếp lịch sử các đợt khám và toàn bộ chi tiết bệnh án cá nhân ở chế độ chỉ đọc (không vào khung Quản trị)
+// Hiển thị thông tin định danh cán bộ (chỉ đọc), lịch sử các đợt khám, chi tiết bệnh án và tab Đổi mật khẩu
 //
 
 import { useEffect, useState } from 'react';
@@ -8,8 +8,8 @@ import { useAuth } from '../../core/contexts/useAuth.js';
 import { useNavigation } from '../../core/contexts/useNavigation.js';
 import { StaffPortalService } from '../../services/staff/StaffPortalService.js';
 import StaffRecordDetail from '../../components/StaffPortal/StaffRecordDetail.jsx';
-import { formatDate, getClassificationMeta, getStatusMeta } from '../../utils/helpers.js';
 import StaffAccountSection from '../../components/StaffPortal/StaffAccountSection.jsx';
+import { formatDate, getClassificationMeta, getStatusMeta } from '../../utils/helpers.js';
 import { IconCheck, IconLogout, IconRecords, IconRefreshCw, IconSearch, IconSettings } from '../../components/SupportAgent/Icons.jsx';
 import './StaffPortalPage.css';
 
@@ -25,7 +25,7 @@ export default function StaffPortalPage() {
   const { user, logout } = useAuth();
   const { navigate } = useNavigation();
 
-  // Hai khu vực hiển thị của Cổng Cán bộ: 'RECORDS' (Bệnh án) | 'ACCOUNT' (Tài khoản & Mật khẩu)
+  // Hai khu vực hiển thị của Cổng Cán bộ: 'RECORDS' (Hồ sơ bệnh án) | 'ACCOUNT' (Đổi mật khẩu)
   const [activeView, setActiveView] = useState('RECORDS');
 
   // Dữ liệu hồ sơ cá nhân và danh sách bệnh án của cán bộ
@@ -33,7 +33,7 @@ export default function StaffPortalPage() {
   const [records, setRecords] = useState([]);
   const [selectedRecordId, setSelectedRecordId] = useState(null);
 
-  // Chi tiết 5 phần của bệnh án đang chọn
+  // Chi tiết các phần của bệnh án đang chọn
   const [detailBundle, setDetailBundle] = useState(null);
   const [loadingPage, setLoadingPage] = useState(true);
   const [loadingDetail, setLoadingDetail] = useState(false);
@@ -94,7 +94,7 @@ export default function StaffPortalPage() {
     };
   }, [refreshKey]);
 
-  // 2. Tải chi tiết bệnh án (Kết luận, Sinh tồn, Nội khoa, Chuyên khoa lẻ, CĐHA) mỗi khi đổi đợt khám
+  // 2. Tải chi tiết bệnh án mỗi khi đổi đợt khám
   useEffect(() => {
     let isCancelled = false;
 
@@ -132,6 +132,11 @@ export default function StaffPortalPage() {
     navigate('home');
   };
 
+  const handleRefresh = () => {
+    setRefreshKey((currentKey) => currentKey + 1);
+    showToast('Đang đồng bộ lại dữ liệu hồ sơ...');
+  };
+
   // Lấy thông tin hồ sơ cán bộ và 2 chữ cái viết tắt cho ảnh đại diện mặc định
   const staffProfile = profileInfo?.staffProfile || null;
   const displayName = profileInfo?.fullName || profileInfo?.fullname || staffProfile?.fullName || user?.fullName || user?.fullname || user?.username || 'Cán bộ VNUA';
@@ -164,7 +169,7 @@ export default function StaffPortalPage() {
         </div>
       )}
 
-      {/* Thanh điều hướng độc lập của Cổng Cán bộ (KHÔNG dùng Sidebar Admin) */}
+      {/* Thanh điều hướng độc lập của Cổng Cán bộ */}
       <header className="sp-topbar">
         <div className="sp-topbar-inner">
           <button
@@ -214,7 +219,7 @@ export default function StaffPortalPage() {
 
       {/* Nội dung chính */}
       <main className="sp-main">
-        {/* Thanh tóm tắt thông tin cán bộ đang đăng nhập */}
+        {/* Thanh tóm tắt thông tin cá nhân cán bộ đang đăng nhập (chỉ đọc) */}
         <section className="sp-identity-bar" aria-label="Thông tin cán bộ">
           <div className="sp-identity-left">
             <div className="sp-avatar">
@@ -278,7 +283,7 @@ export default function StaffPortalPage() {
             <button
               type="button"
               className="sp-btn sp-btn-outline"
-              onClick={() => setRefreshKey((currentKey) => currentKey + 1)}
+              onClick={handleRefresh}
               disabled={loadingPage || loadingDetail}
             >
               <IconRefreshCw size={14} />
@@ -302,7 +307,7 @@ export default function StaffPortalPage() {
             <button
               type="button"
               className="sp-btn sp-btn-outline"
-              onClick={() => setRefreshKey((currentKey) => currentKey + 1)}
+              onClick={handleRefresh}
             >
               Thử lại
             </button>

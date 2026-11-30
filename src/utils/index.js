@@ -167,12 +167,19 @@ export const EMAIL_REFERENCE_TYPES = [
     { value: 'System', label: 'Thông báo hệ thống' },
 ];
 
+export const CAMPAIGN_STATUSES = [
+    { value: 'PLANNING', label: 'Lên kế hoạch' },
+    { value: 'ONGOING', label: 'Đang diễn ra' },
+    { value: 'COMPLETED', label: 'Đã hoàn thành' },
+    { value: 'CANCELLED', label: 'Đã hủy' },
+];
+
 export const MENU_ITEMS = [
     { id: 'dashboard', label: 'Bảng điều khiển', Icon: IconDashboard, roles: [ROLES.SUPER_ADMIN, ROLES.HEALTH_ADMIN, ROLES.DOCTOR] },
     { id: 'records', label: 'Hồ sơ khám cán bộ', Icon: IconRecords, roles: [ROLES.SUPER_ADMIN, ROLES.HEALTH_ADMIN, ROLES.DOCTOR] },
+    { id: 'campaigns', label: 'Đợt khám sức khỏe', Icon: IconCampaigns, roles: [ROLES.SUPER_ADMIN, ROLES.HEALTH_ADMIN] },
     { id: 'staffs', label: 'Quản lý nhân viên', Icon: IconStaffs, roles: [ROLES.SUPER_ADMIN, ROLES.HEALTH_ADMIN] },
     { id: 'doctors', label: 'Quản lý bác sĩ', Icon: IconDoctors, roles: [ROLES.SUPER_ADMIN, ROLES.HEALTH_ADMIN] },
-    // { id: 'campaigns', label: 'Đợt khám sức khỏe', Icon: IconCampaigns, roles: [ROLES.SUPER_ADMIN, ROLES.HEALTH_ADMIN] },
     { id: 'emails', label: 'Nhật ký gửi email', Icon: IconMail, roles: [ROLES.SUPER_ADMIN, ROLES.HEALTH_ADMIN] },
     { id: 'users', label: 'Quản lý người dùng', Icon: IconUsers, roles: [ROLES.SUPER_ADMIN] },
     { id: 'settings', label: 'Cài đặt', Icon: IconSettings, roles: [ROLES.SUPER_ADMIN, ROLES.HEALTH_ADMIN, ROLES.DOCTOR] },
@@ -210,6 +217,6 @@ export const STAT_CARDS = [
     note: 'Các đợt khám định kỳ đã cấu hình',
     Icon: IconCampaigns,
     accentClass: 'accent-green',
-    targetTab: null,
+    targetTab: 'campaigns',
   },
 ];
