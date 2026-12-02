@@ -5,10 +5,11 @@
 
 import { useEffect, useState } from 'react';
 import { AccountService } from '../../../services/admin/AccountService.js';
+import { getCacheStatusApi, cleanAllCacheApi } from '../../../api/cacheApi.js';
 import { useAuth } from '../../../core/contexts/useAuth.js';
 import { ROLE_LABELS, ROLES } from '../../../utils/index.js';
 import { toDateInputValue } from '../../../utils/helpers.js';
-import { IconCheck, IconRefreshCw } from '../../SupportAgent/Icons.jsx';
+import { IconCheck, IconRefreshCw, IconTrash } from '../../SupportAgent/Icons.jsx';
 import './Settings.css';
 
 export default function Settings() {
@@ -43,6 +44,12 @@ export default function Settings() {
   }); // Đối tượng dữ liệu biểu mẫu đổi mật khẩu
   const [savingPassword, setSavingPassword] = useState(false); // Trạng thái đang gửi yêu cầu đổi mật khẩu
   const [passwordError, setPasswordError] = useState(''); // Chuỗi lỗi khi đổi mật khẩu
+
+  // State cho Tab 3: Quản trị Bộ nhớ đệm (chỉ dành cho SUPER_ADMIN / HEALTH_ADMIN)
+  const [cacheStatus, setCacheStatus] = useState(null);
+  const [loadingCache, setLoadingCache] = useState(false);
+  const [clearingCache, setClearingCache] = useState(false);
+  const [cacheError, setCacheError] = useState('');
 
   // Thông báo toast nhanh góc màn hình
   const [toast, setToast] = useState(''); // Chuỗi thông báo nổi góc màn hình (tự ẩn sau 3 giây)
@@ -94,6 +101,49 @@ export default function Settings() {
 
   const displayRole = (profileInfo?.role || user?.role || '').toUpperCase();
   const isStaff = displayRole === ROLES.STAFF;
+  const isCacheAdmin = displayRole === ROLES.SUPER_ADMIN || displayRole === ROLES.HEALTH_ADMIN;
+
+  // Tải trạng thái bộ nhớ đệm hệ thống khi quản trị viên mở Tab 3
+  const loadCacheStatus = async () => {
+    if (!isCacheAdmin) return;
+    setLoadingCache(true);
+    setCacheError('');
+    try {
+      const data = await getCacheStatusApi();
+      setCacheStatus(data);
+    } catch (err) {
+      setCacheError(err.message || 'Không thể kiểm tra trạng thái bộ nhớ đệm');
+    } finally {
+      setLoadingCache(false);
+    }
+  };
+
+  useEffect(() => {
+    if (activeTab === 'SYSTEM_CACHE' && isCacheAdmin) {
+      loadCacheStatus();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTab, isCacheAdmin]);
+
+  // Xóa toàn bộ bộ nhớ đệm hệ thống
+  const handleClearAllCache = async () => {
+    const confirmed = window.confirm(
+      'Bạn có chắc chắn muốn xóa toàn bộ bộ nhớ đệm (Cache) của hệ thống? Các truy vấn tiếp theo sẽ nạp lại trực tiếp từ SQL Server.'
+    );
+    if (!confirmed) return;
+
+    setClearingCache(true);
+    setCacheError('');
+    try {
+      const res = await cleanAllCacheApi();
+      showToast(res?.message || 'Đã xóa toàn bộ bộ nhớ đệm thành công!');
+      await loadCacheStatus();
+    } catch (err) {
+      setCacheError(err.message || 'Xóa bộ nhớ đệm thất bại');
+    } finally {
+      setClearingCache(false);
+    }
+  };
 
   // Xử lý lưu cập nhật Hồ sơ cá nhân (PUT /api/v1/users/profile)
   const handleSaveProfile = async (e) => {
@@ -245,6 +295,15 @@ export default function Settings() {
             >
               2. Đổi mật khẩu
             </button>
+            {isCacheAdmin && (
+              <button
+                type="button"
+                className={`settings-tab-btn ${activeTab === 'SYSTEM_CACHE' ? 'active' : ''}`}
+                onClick={() => setActiveTab('SYSTEM_CACHE')}
+              >
+                3. Hệ thống &amp; Bộ nhớ đệm
+              </button>
+            )}
           </div>
 
           <div className="settings-card-body">
@@ -382,6 +441,92 @@ export default function Settings() {
                   </button>
                 </div>
               </form>
+            )}
+
+            {/* TAB 3: QUẢN TRỊ BỘ NHỚ ĐỆM HỆ THỐNG (IN-MEMORY / REDIS CACHE) */}
+            {activeTab === 'SYSTEM_CACHE' && isCacheAdmin && (
+              <div className="settings-cache-section">
+                {cacheError && <div className="settings-alert error">{cacheError}</div>}
+
+                {/* Tổng quan trạng thái kết nối Cache / Redis */}
+                <div className="cache-status-panel">
+                  <div className="cache-status-head">
+                    <div>
+                      <h4 className="cache-block-title">Trạng thái Bộ nhớ đệm (Cache Service)</h4>
+                      <p className="cache-block-desc">
+                        {cacheStatus?.message || 'Kiểm tra kết nối bộ nhớ đệm và số khóa dữ liệu đang lưu.'}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      className="btn btn-outline"
+                      onClick={loadCacheStatus}
+                      disabled={loadingCache || clearingCache}
+                    >
+                      <IconRefreshCw size={14} className={loadingCache ? 'spinning-icon' : ''} />
+                      <span>{loadingCache ? 'Đang kiểm tra...' : 'Làm mới trạng thái'}</span>
+                    </button>
+                  </div>
+
+                  <div className="cache-metrics-grid">
+                    <div className="cache-metric-card">
+                      <span className="settings-readonly-label">Công nghệ đệm</span>
+                      <span className="settings-readonly-value">
+                        {cacheStatus ? cacheStatus.provider : '—'}
+                      </span>
+                    </div>
+                    <div className="cache-metric-card">
+                      <span className="settings-readonly-label">Trạng thái</span>
+                      <span
+                        className={`cache-conn-pill ${
+                          cacheStatus?.isConnected ? 'online' : 'offline'
+                        }`}
+                      >
+                        {cacheStatus
+                          ? cacheStatus.isConnected
+                            ? 'Đang hoạt động'
+                            : cacheStatus.enabled
+                              ? 'Mất kết nối (Fallback SQL)'
+                              : 'Đang tắt'
+                          : 'Chưa kiểm tra'}
+                      </span>
+                    </div>
+                    <div className="cache-metric-card">
+                      <span className="settings-readonly-label">Số khóa đang lưu</span>
+                      <span className="settings-readonly-value">
+                        {cacheStatus ? `${cacheStatus.totalKeys} khóa` : '—'}
+                      </span>
+                    </div>
+                    <div className="cache-metric-card">
+                      <span className="settings-readonly-label">Độ trễ / Thời hạn (TTL)</span>
+                      <span className="settings-readonly-value">
+                        {cacheStatus
+                          ? `${cacheStatus.latencyMs ?? 0} ms • ${cacheStatus.timeLiveSeconds}s`
+                          : '—'}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Một nút duy nhất để xóa toàn bộ bộ nhớ đệm */}
+                <div className="cache-danger-zone">
+                  <div>
+                    <h4 className="cache-danger-title">Xóa bộ nhớ đệm hệ thống</h4>
+                    <p className="cache-block-desc">
+                      Xóa sạch toàn bộ dữ liệu đệm đang lưu để hệ thống tự động nạp lại dữ liệu mới nhất từ SQL Server.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn cache-danger-btn"
+                    onClick={handleClearAllCache}
+                    disabled={clearingCache || loadingCache}
+                  >
+                    <IconTrash size={14} />
+                    <span>{clearingCache ? 'Đang xóa...' : 'Xóa bộ nhớ đệm'}</span>
+                  </button>
+                </div>
+              </div>
             )}
           </div>
         </div>

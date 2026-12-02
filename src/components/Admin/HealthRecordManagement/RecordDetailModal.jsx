@@ -9,6 +9,7 @@ import InternalMedicineTab from './tabs/InternalMedicineTab.jsx';
 import SpecialistExamsTab from './tabs/SpecialistExamsTab.jsx';
 import DiagnosticReportsTab from './tabs/DiagnosticReportsTab.jsx';
 import LabTestsTab from './tabs/LabTestsTab.jsx';
+import { downloadHealthRecordPdfApi } from '../../../api/recordApi.js';
 import { IconClose, IconCheck } from '../../SupportAgent/Icons.jsx';
 import './RecordDetailModal.css';
 import './tabs/RecordTabs.css';
@@ -30,10 +31,25 @@ export default function RecordDetailModal({
 }) {
   const [activeTab, setActiveTab] = useState(RECORD_TABS[0].key); // Mã tab chuyên môn đang mở
   const [toast, setToast] = useState(''); // Thông báo nhanh góc trên cửa sổ
+  const [exportingPdf, setExportingPdf] = useState(false); // Trạng thái đang xuất file PDF từ Backend
 
   const showToast = (msg) => {
     setToast(msg);
     setTimeout(() => setToast(''), 3000);
+  };
+
+  // Gọi API Backend xuất đầy đủ cả 5 mục khám thành 1 tệp PDF chuẩn A4
+  const handleExportPdf = async () => {
+    if (!record?.recordId) return;
+    setExportingPdf(true);
+    try {
+      const fileName = await downloadHealthRecordPdfApi(record.recordId);
+      showToast(`Đã xuất tệp ${fileName}`);
+    } catch (err) {
+      showToast(err.message || 'Lỗi khi xuất tệp PDF hồ sơ khám');
+    } finally {
+      setExportingPdf(false);
+    }
   };
 
   if (!record) return null;
@@ -115,9 +131,22 @@ export default function RecordDetailModal({
             </div>
           </div>
 
-          <button type="button" className="modal-x" onClick={onClose} title="Đóng cửa sổ">
-            <IconClose size={18} />
-          </button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
+            <button
+              type="button"
+              className="admin-btn admin-btn-primary"
+              style={{ height: '32px', fontSize: '12px', padding: '0 12px' }}
+              onClick={handleExportPdf}
+              disabled={exportingPdf}
+              title="Xuất đầy đủ 5 phần khám thành tệp PDF chuẩn A4 từ máy chủ"
+            >
+              {exportingPdf ? 'Đang xuất PDF...' : 'Xuất phiếu PDF'}
+            </button>
+
+            <button type="button" className="modal-x" onClick={onClose} title="Đóng cửa sổ">
+              <IconClose size={18} />
+            </button>
+          </div>
         </div>
 
         {/* Thanh chọn Tab chuyên môn */}

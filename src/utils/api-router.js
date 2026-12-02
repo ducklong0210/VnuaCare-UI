@@ -72,6 +72,7 @@ export const healthRecordRouter = {
   sendHealthAlert: '/api/v1/healthcheckuprecords/send-health-alert',
   saveInternalMedicineExam: '/api/v1/healthcheckuprecords/internal-medicine-exam',
   getInternalMedicineExam: (recordId) => `/api/v1/healthcheckuprecords/${recordId}/internal-medicine-exam`,
+  exportPdf: (id) => `/api/v1/healthcheckuprecords/${id}/export-pdf`,
 };
 
 export const emailLogRouter = {
@@ -115,5 +116,11 @@ export const labTestRouter = {
   createOrder: '/api/v1/labtests/orders/add',
   saveResults: '/api/v1/labtests/results/save',
   deleteOrder: (orderId) => `/api/v1/labtests/orders/${orderId}`,
+};
+
+export const cacheRouter = {
+  getStatus: '/api/v1/cache/status',
+  cleanAll: '/api/v1/cache/clean-all',
+  cleanByPrefix: (prefix) => `/api/v1/cache/clean-by-prefix?prefix=${encodeURIComponent(prefix)}`,
 };
 

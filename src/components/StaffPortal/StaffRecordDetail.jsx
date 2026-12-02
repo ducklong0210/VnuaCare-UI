@@ -176,7 +176,7 @@ export default function StaffRecordDetail({ selectedRecord, detailBundle, loadin
               rel="noopener noreferrer"
               className="sp-pdf-link"
             >
-              Mở phiếu PDF
+              Xem bản scan gốc
             </a>
           )}
         </div>

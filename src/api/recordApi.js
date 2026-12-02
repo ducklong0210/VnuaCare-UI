@@ -4,7 +4,14 @@
 //
 
 import { healthRecordRouter, campaignRouter } from '../utils/api-router.js';
-import { apiRequest, apiGetOptional } from './httpClient.js';
+import {
+  API_BASE_URL,
+  getAuthHeaders,
+  clearAuthSessionOnUnauthorized,
+  parseApiError,
+  apiRequest,
+  apiGetOptional,
+} from './httpClient.js';
 import { DEFAULT_HEALTH_CLASSIFICATIONS, DEFAULT_RECORD_STATUSES, METHODS } from '../utils/index.js';
 
 // Lọc và phân trang danh sách Hồ sơ khám sức khỏe
@@ -129,4 +136,56 @@ export async function deleteHealthRecordApi(recordId) {
     method: METHODS.DELETE,
     defaultError: 'Lỗi khi xóa hồ sơ khám',
   });
+}
+
+// Xuất và tải trực tiếp Phiếu kết quả khám sức khỏe định kỳ định dạng PDF chuẩn A4 từ Backend
+export async function downloadHealthRecordPdfApi(recordId, fallbackFileName = '') {
+  const endpoint = `${API_BASE_URL}${healthRecordRouter.exportPdf(recordId)}`;
+  const authHeaders = getAuthHeaders();
+  delete authHeaders['Content-Type'];
+
+  const response = await fetch(endpoint, {
+    method: METHODS.GET,
+    headers: authHeaders,
+  });
+
+  if (response.status === 401) {
+    clearAuthSessionOnUnauthorized();
+    throw new Error('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại!');
+  }
+
+  if (!response.ok) {
+    let errorData = null;
+    try {
+      errorData = await response.json();
+    } catch {
+      errorData = null;
+    }
+    throw new Error(parseApiError(errorData, 'Không thể xuất tệp PDF hồ sơ khám sức khỏe'));
+  }
+
+  // Đọc tên tệp từ header Content-Disposition do Backend trả về (nếu có)
+  let fileName = fallbackFileName || `PhieuKhamSucKhoe_${recordId}.pdf`;
+  const disposition = response.headers.get('Content-Disposition');
+  if (disposition) {
+    const utf8Match = disposition.match(/filename\*=UTF-8''([^;\n]+)/i);
+    const asciiMatch = disposition.match(/filename="?([^";\n]+)"?/i);
+    if (utf8Match?.[1]) {
+      fileName = decodeURIComponent(utf8Match[1]);
+    } else if (asciiMatch?.[1]) {
+      fileName = asciiMatch[1];
+    }
+  }
+
+  const blob = await response.blob();
+  const blobUrl = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = blobUrl;
+  link.download = fileName;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+
+  return fileName;
 }

@@ -398,8 +398,16 @@ export default function SearchHealthRecordList() {
 
       {/* Modal xác nhận xóa hồ sơ */}
       {deletingRecord && (
-        <div className="modal-backdrop">
-          <div className="modal-card confirm-modal-card">
+        <div
+          className="modal-backdrop"
+          onClick={() => {
+            if (!deleteLoading) setDeletingRecord(null);
+          }}
+        >
+          <div
+            className="modal-card confirm-modal-card"
+            onClick={(event) => event.stopPropagation()}
+          >
             <div className="modal-head">
               <span className="modal-title-text text-danger">Xác nhận xóa hồ sơ khám</span>
               <button
@@ -407,18 +415,20 @@ export default function SearchHealthRecordList() {
                 className="modal-x"
                 onClick={() => setDeletingRecord(null)}
                 disabled={deleteLoading}
+                aria-label="Đóng hộp thoại"
               >
                 <IconClose size={16} />
               </button>
             </div>
 
             <div className="modal-content confirm-modal-body">
-              <div className="confirm-icon-box">
-                <IconAlertTriangle size={32} className="text-danger" />
+              <div className="confirm-icon-box" aria-hidden="true">
+                <IconAlertTriangle size={22} />
               </div>
               <div className="confirm-message">
                 <p>
-                  Bạn có chắc chắn muốn xóa hồ sơ khám <strong>{deletingRecord.sidCode}</strong>
+                  Bạn có chắc chắn muốn xóa hồ sơ khám{' '}
+                  <strong className="code-font">{deletingRecord.sidCode}</strong>
                   {deletingRecord.staffName ? ` của cán bộ "${deletingRecord.staffName}"` : ''} không?
                 </p>
                 <p className="confirm-sub">

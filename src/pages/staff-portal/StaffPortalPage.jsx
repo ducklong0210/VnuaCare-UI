@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '../../core/contexts/useAuth.js';
 import { useNavigation } from '../../core/contexts/useNavigation.js';
 import { StaffPortalService } from '../../services/staff/StaffPortalService.js';
+import { downloadHealthRecordPdfApi } from '../../api/recordApi.js';
 import StaffRecordDetail from '../../components/StaffPortal/StaffRecordDetail.jsx';
 import StaffAccountSection from '../../components/StaffPortal/StaffAccountSection.jsx';
 import { formatDate, getClassificationMeta, getStatusMeta } from '../../utils/helpers.js';
@@ -40,12 +41,27 @@ export default function StaffPortalPage() {
   const [pageError, setPageError] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
   const [refreshKey, setRefreshKey] = useState(0);
+  const [exportingPdf, setExportingPdf] = useState(false);
 
   // Toast thông báo ngắn gọn
   const [toast, setToast] = useState('');
   const showToast = (msg) => {
     setToast(msg);
     setTimeout(() => setToast(''), 3000);
+  };
+
+  // Tải file PDF Phiếu khám sức khỏe chuẩn A4 từ Backend (đủ 5 phân hệ)
+  const handleExportPdf = async (recordId) => {
+    if (!recordId) return;
+    setExportingPdf(true);
+    try {
+      const fileName = await downloadHealthRecordPdfApi(recordId);
+      showToast(`Đã tải xuống ${fileName}`);
+    } catch (err) {
+      showToast(err.message || 'Không thể xuất phiếu khám PDF');
+    } finally {
+      setExportingPdf(false);
+    }
   };
 
   // 1. Tải thông tin cá nhân (/users/me) rồi nạp toàn bộ hồ sơ khám của riêng cán bộ này
@@ -290,8 +306,13 @@ export default function StaffPortalPage() {
               <span>{loadingPage ? 'Đang tải...' : 'Làm mới'}</span>
             </button>
             {activeView === 'RECORDS' && selectedRecord && (
-              <button type="button" className="sp-btn sp-btn-primary" onClick={() => window.print()}>
-                In bệnh án
+              <button
+                type="button"
+                className="sp-btn sp-btn-primary"
+                onClick={() => handleExportPdf(selectedRecord.recordId)}
+                disabled={exportingPdf || loadingDetail}
+              >
+                {exportingPdf ? 'Đang xuất PDF...' : 'Xuất phiếu PDF'}
               </button>
             )}
           </div>

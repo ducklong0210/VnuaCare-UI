@@ -21,7 +21,7 @@ export function getAuthHeaders() {
 }
 
 // Xóa sạch phiên đăng nhập ở cả localStorage và sessionStorage rồi thông báo cho AuthProvider
-function clearAuthSessionOnUnauthorized() {
+export function clearAuthSessionOnUnauthorized() {
   localStorage.removeItem('user');
   localStorage.removeItem('accessToken');
   sessionStorage.removeItem('user');
