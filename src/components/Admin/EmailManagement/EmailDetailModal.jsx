@@ -8,6 +8,7 @@ import { EmailService } from '../../../services/admin/EmailService.js';
 import { formatDate } from '../../../utils/helpers.js';
 import { IconClose } from '../../SupportAgent/Icons.jsx';
 
+// Modal hiển thị nội dung HTML chi tiết và thông tin lỗi SMTP (nếu có) của một bản ghi Email
 export default function EmailDetailModal({ emailLog, onClose }) {
   const [detailData, setDetailData] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -17,6 +18,7 @@ export default function EmailDetailModal({ emailLog, onClose }) {
   useEffect(() => {
     let isCancelled = false;
 
+    // Gọi EmailService lấy đầy đủ nội dung chi tiết email theo emailLogId
     const loadEmailDetail = async () => {
       if (!emailLog?.emailLogId) {
         return;

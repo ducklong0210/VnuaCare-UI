@@ -30,6 +30,7 @@ export function AuthProvider({ children }) {
 
   // Tự đồng bộ trạng thái đăng xuất nếu httpClient gặp lỗi 401 (hết phiên JWT)
   useEffect(() => {
+    // Xóa state người dùng về null khi nhận tín hiệu hết phiên đăng nhập (401)
     const handleUnauthorized = () => {
       setUser(null);
     };

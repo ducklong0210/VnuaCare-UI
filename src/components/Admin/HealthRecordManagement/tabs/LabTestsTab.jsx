@@ -28,6 +28,7 @@ import {
   IconAlertTriangle,
 } from '../../../SupportAgent/Icons.jsx';
 
+// Định dạng chuỗi thời gian lấy/nhận mẫu xét nghiệm theo chuẩn ngày giờ Việt Nam
 function formatDateTime(val) {
   if (!val) return '—';
   const d = new Date(val);
@@ -41,6 +42,7 @@ function formatDateTime(val) {
   });
 }
 
+// Tab 5: Quản lý phiếu chỉ định và nhập/đồng bộ kết quả các chỉ số xét nghiệm cận lâm sàng
 export default function LabTestsTab({ recordId, showToast }) {
   const [orders, setOrders] = useState([]);
   const [indicators, setIndicators] = useState([]);
@@ -236,12 +238,14 @@ export default function LabTestsTab({ recordId, showToast }) {
     setAddIndicatorId('');
   };
 
+  // Cập nhật giá trị hoặc ghi chú tạm thời của một chỉ số xét nghiệm đang nhập
   const handleDraftChange = (indicatorId, field, value) => {
     setDraftRows((currentRows) =>
       currentRows.map((row) => (row.indicatorId === indicatorId ? { ...row, [field]: value } : row))
     );
   };
 
+  // Gỡ một chỉ số xét nghiệm khỏi danh sách bản nháp trước khi bấm Lưu đồng bộ
   const handleRemoveDraftRow = (indicatorId) => {
     setDraftRows((currentRows) => currentRows.filter((row) => row.indicatorId !== indicatorId));
   };

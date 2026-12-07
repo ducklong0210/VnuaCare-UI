@@ -155,7 +155,7 @@ export async function downloadHealthRecordPdfApi(recordId, fallbackFileName = ''
   }
 
   if (!response.ok) {
-    let errorData = null;
+    let errorData;
     try {
       errorData = await response.json();
     } catch {

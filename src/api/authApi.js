@@ -8,6 +8,7 @@ import { METHODS } from '../utils/index.js';
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
 
+// Gửi thông tin đăng nhập (username/email và mật khẩu) lên Backend để nhận JWT accessToken
 export async function loginRequest({ loginIdentifier, password }) {
   // Lấy đường dẫn đăng nhập từ api-router.js
   const endpoint = `${API_BASE_URL}${authorizationRouter.login}`;

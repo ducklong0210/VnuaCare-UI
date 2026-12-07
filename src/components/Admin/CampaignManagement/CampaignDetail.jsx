@@ -9,16 +9,19 @@ import { CampaignService } from '../../../services/admin/CampaignService.js';
 import { CAMPAIGN_STATUSES, ModelMode } from '../../../utils/index.js';
 import { toDateInputValue } from '../../../utils/helpers.js';
 
+// Trả về chuỗi ngày hôm nay theo định dạng YYYY-MM-DD cho ô nhập date
 function getTodayDateInput() {
   return toDateInputValue(new Date().toISOString());
 }
 
+// Trả về chuỗi ngày sau hiện tại một số ngày nhất định theo định dạng YYYY-MM-DD
 function getDateInputAfterDays(days) {
   const target = new Date();
   target.setDate(target.getDate() + days);
   return toDateInputValue(target.toISOString());
 }
 
+// Khởi tạo dữ liệu biểu mẫu mặc định cho chế độ Thêm mới hoặc Sửa đợt khám
 function createDefaultForm(campaign) {
   const currentYear = new Date().getFullYear();
   if (!campaign) {
@@ -46,6 +49,7 @@ function createDefaultForm(campaign) {
   };
 }
 
+// Modal Thêm mới, Cập nhật và Xác nhận xóa một đợt khám sức khỏe định kỳ
 export default function CampaignDetail({ mode, selectedCampaign, onClose, onSaved }) {
   const isEditMode = mode === ModelMode.EDIT;
   const isDeleteMode = mode === ModelMode.DELETE;
@@ -62,6 +66,7 @@ export default function CampaignDetail({ mode, selectedCampaign, onClose, onSave
     }
 
     let isCancelled = false;
+    // Gọi CampaignService tải đầy đủ chi tiết đợt khám để điền vào form Sửa
     const loadCampaignDetail = async () => {
       setLoadingDetail(true);
       setErrorMessage('');
@@ -87,6 +92,7 @@ export default function CampaignDetail({ mode, selectedCampaign, onClose, onSave
     };
   }, [isEditMode, selectedCampaign?.campaignId]);
 
+  // Cập nhật giá trị từng trường trong biểu mẫu và tự đồng bộ năm khi đổi ngày bắt đầu
   const handleFieldChange = (fieldName, value) => {
     setFormData((currentForm) => {
       const updatedForm = { ...currentForm, [fieldName]: value };
@@ -103,6 +109,7 @@ export default function CampaignDetail({ mode, selectedCampaign, onClose, onSave
     });
   };
 
+  // Kiểm tra hợp lệ dữ liệu biểu mẫu và gửi yêu cầu Thêm mới / Cập nhật đợt khám
   const handleSubmitForm = async (event) => {
     event.preventDefault();
     setErrorMessage('');
@@ -159,6 +166,7 @@ export default function CampaignDetail({ mode, selectedCampaign, onClose, onSave
     }
   };
 
+  // Gửi yêu cầu xóa đợt khám đang chọn sau khi người dùng xác nhận
   const handleConfirmDelete = async () => {
     if (!selectedCampaign?.campaignId) {
       return;

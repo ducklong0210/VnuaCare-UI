@@ -12,6 +12,7 @@ import { toDateInputValue } from '../../../utils/helpers.js';
 import { IconCheck, IconRefreshCw, IconTrash } from '../../SupportAgent/Icons.jsx';
 import './Settings.css';
 
+// Component Cài đặt tài khoản cá nhân, đổi mật khẩu và quản trị bộ nhớ đệm hệ thống
 export default function Settings() {
   const { user, login } = useAuth();
 
@@ -30,7 +31,7 @@ export default function Settings() {
     phoneNumber: '',
     address: '',
     avatarUrl: '',
-    gender: 'NAM',
+    gender: 'Nam',
     dateOfBirth: '',
   }); // Đối tượng dữ liệu biểu mẫu cập nhật hồ sơ cá nhân
   const [savingProfile, setSavingProfile] = useState(false); // Trạng thái đang lưu hồ sơ cá nhân
@@ -53,6 +54,7 @@ export default function Settings() {
 
   // Thông báo toast nhanh góc màn hình
   const [toast, setToast] = useState(''); // Chuỗi thông báo nổi góc màn hình (tự ẩn sau 3 giây)
+  // Hiển thị thông báo nổi góc màn hình và tự ẩn sau 3 giây
   const showToast = (msg) => {
     setToast(msg);
     setTimeout(() => setToast(''), 3000);
@@ -62,6 +64,7 @@ export default function Settings() {
   useEffect(() => {
     let isCancelled = false;
 
+    // Gọi AccountService lấy hồ sơ cá nhân mới nhất và điền vào biểu mẫu
     const fetchMyProfile = async () => {
       setLoading(true);
       setProfileError('');
@@ -77,7 +80,7 @@ export default function Settings() {
             phoneNumber: staff?.phoneNumber || '',
             address: staff?.address || staff?.adrress || '',
             avatarUrl: staff?.avatarUrl || '',
-            gender: staff?.gender || 'NAM',
+            gender: staff?.gender || 'Nam',
             dateOfBirth: toDateInputValue(staff?.dateOfBirth),
           });
         }
@@ -103,7 +106,7 @@ export default function Settings() {
   const isStaff = displayRole === ROLES.STAFF;
   const isCacheAdmin = displayRole === ROLES.SUPER_ADMIN || displayRole === ROLES.HEALTH_ADMIN;
 
-  // Tải trạng thái bộ nhớ đệm hệ thống khi quản trị viên mở Tab 3
+  // Tải trạng thái bộ nhớ đệm hệ thống khi quản trị viên bấm làm mới hoặc sau khi xóa cache
   const loadCacheStatus = async () => {
     if (!isCacheAdmin) return;
     setLoadingCache(true);
@@ -118,11 +121,35 @@ export default function Settings() {
     }
   };
 
+  // Tự động nạp trạng thái bộ nhớ đệm khi quản trị viên chuyển sang tab SYSTEM_CACHE
   useEffect(() => {
-    if (activeTab === 'SYSTEM_CACHE' && isCacheAdmin) {
-      loadCacheStatus();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (activeTab !== 'SYSTEM_CACHE' || !isCacheAdmin) return;
+    let isCancelled = false;
+
+    // Gọi API trạng thái bộ nhớ đệm bất đồng bộ tránh gọi setState đồng bộ trực tiếp trong effect
+    const fetchCacheStatus = async () => {
+      setLoadingCache(true);
+      setCacheError('');
+      try {
+        const data = await getCacheStatusApi();
+        if (!isCancelled) {
+          setCacheStatus(data);
+        }
+      } catch (err) {
+        if (!isCancelled) {
+          setCacheError(err.message || 'Không thể kiểm tra trạng thái bộ nhớ đệm');
+        }
+      } finally {
+        if (!isCancelled) {
+          setLoadingCache(false);
+        }
+      }
+    };
+
+    fetchCacheStatus();
+    return () => {
+      isCancelled = true;
+    };
   }, [activeTab, isCacheAdmin]);
 
   // Xóa toàn bộ bộ nhớ đệm hệ thống

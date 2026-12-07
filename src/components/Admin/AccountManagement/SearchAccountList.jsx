@@ -20,6 +20,7 @@ const INITIAL_FORM = {
         role: ROLES.STAFF,
         isActive: true,
     }
+// Component điều phối màn hình Quản lý Tài khoản người dùng (lọc, phân trang, thêm/sửa/xóa/đặt lại mật khẩu)
 export default function SearchAccountList() {
     // Dữ liệu danh sách người dùng
     const [users, setUsers] = useState([]); // Mảng danh sách tài khoản người dùng hiển thị trên bảng
@@ -37,6 +38,7 @@ export default function SearchAccountList() {
 
     // Thông báo toast
     const [toast, setToast] = useState(''); // Chuỗi thông báo nổi góc màn hình (tự ẩn sau 3 giây)
+    // Hiển thị thông báo nhanh góc màn hình và tự ẩn sau 3 giây
     const showToast = (message) => {
         setToast(message);
         setTimeout(() => setToast(''), 3000);
@@ -64,6 +66,7 @@ export default function SearchAccountList() {
     useEffect(() => {
         let isCancelled = false;
 
+        // Gọi AccountService lấy danh sách tài khoản theo bộ lọc và phân trang
         const loadUsers = async () => {
             setLoading(true);
             setError(null);

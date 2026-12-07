@@ -17,6 +17,7 @@ import {
   IconAlertTriangle,
 } from '../../../SupportAgent/Icons.jsx';
 
+// Tab 4: Quản lý phiếu Chẩn đoán hình ảnh & Thăm dò chức năng (hỗ trợ phiếu mẫu và JSON findings_data)
 export default function DiagnosticReportsTab({ recordId, doctorsList = [], showToast }) {
   const [reports, setReports] = useState([]); // Danh sách toàn bộ phiếu CĐHA (gồm cả phiếu đã lưu và phiếu nháp mới thêm)
   const [selectedKey, setSelectedKey] = useState(''); // Mã clientKey của phiếu đang được bấm chọn xem bên phải
@@ -37,6 +38,7 @@ export default function DiagnosticReportsTab({ recordId, doctorsList = [], showT
   useEffect(() => {
     let isCancelled = false;
 
+    // Gọi DiagnosticReportService tải danh sách phiếu CĐHA của hồ sơ khám
     const loadReportsData = async () => {
       if (!recordId) return;
       setLoading(true);

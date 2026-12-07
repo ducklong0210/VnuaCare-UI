@@ -34,6 +34,7 @@ const INITIAL_EXAM = {
   examiningDoctorId: '', // Bác sĩ khám
 };
 
+// Tab 3: Quản lý kết quả khám 6 Chuyên khoa lẻ (Mắt, TMH, RHM, Da liễu, Ngoại khoa, Sản phụ khoa)
 export default function SpecialistExamsTab({ recordId, doctorsList = [], classifications = [], showToast }) {
   // Danh sách các chuyên khoa lâm sàng đồng bộ từ CSDL
   const [specialtiesList, setSpecialtiesList] = useState(() =>
@@ -58,6 +59,7 @@ export default function SpecialistExamsTab({ recordId, doctorsList = [], classif
   useEffect(() => {
     let isCancelled = false;
 
+    // Gọi song song kết quả chuyên khoa lẻ của hồ sơ và danh mục chuyên khoa từ CSDL
     const loadData = async () => {
       if (!recordId) return;
       setLoading(true);

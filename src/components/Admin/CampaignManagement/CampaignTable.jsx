@@ -6,6 +6,7 @@
 import { IconEdit, IconTrash } from '../../SupportAgent/Icons.jsx';
 import { formatDate } from '../../../utils/helpers.js';
 
+// Chuyển mã trạng thái đợt khám thành nhãn tiếng Việt và lớp CSS tương ứng
 function getCampaignStatusBadge(status) {
   const normalized = (status || '').trim().toUpperCase();
   if (normalized === 'ONGOING' || normalized === 'IN_PROGRESS' || normalized === 'ACTIVE') {
@@ -20,6 +21,7 @@ function getCampaignStatusBadge(status) {
   return { label: 'Lên kế hoạch', className: 'is-planning' };
 }
 
+// Định dạng khoảng ngày bắt đầu - ngày kết thúc của đợt khám
 function formatDateRange(startDate, endDate) {
   if (!startDate && !endDate) {
     return '—';
@@ -29,6 +31,7 @@ function formatDateRange(startDate, endDate) {
   return `${startLabel} – ${endLabel}`;
 }
 
+// Component bảng hiển thị danh sách các đợt khám sức khỏe định kỳ
 export default function CampaignTable({ campaigns, loading, onEdit, onDelete }) {
   return (
     <div className="table-wrapper">

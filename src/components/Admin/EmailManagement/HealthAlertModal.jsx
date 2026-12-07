@@ -10,6 +10,7 @@ import { formatDate } from '../../../utils/helpers.js';
 import { IconClose, IconMail, IconRefreshCw } from '../../SupportAgent/Icons.jsx';
 import './EmailManagement.css';
 
+// Modal hiển thị danh sách cán bộ suy giảm sức khỏe và gửi Email cảnh báo đơn lẻ / hàng loạt
 export default function HealthAlertModal({ isOpen, onClose, onAlertSent, showToast }) {
   const [campaigns, setCampaigns] = useState([]);
   const [selectedCampaignId, setSelectedCampaignId] = useState('ALL');
@@ -31,6 +32,7 @@ export default function HealthAlertModal({ isOpen, onClose, onAlertSent, showToa
     }
 
     let isCancelled = false;
+    // Nạp danh mục đợt khám phục vụ chọn lọc đợt cần kiểm tra suy giảm sức khỏe
     const loadCampaigns = async () => {
       try {
         const list = await EmailService.getCampaigns();
@@ -55,6 +57,7 @@ export default function HealthAlertModal({ isOpen, onClose, onAlertSent, showToa
     }
 
     let isCancelled = false;
+    // Gọi API đối chiếu phân loại sức khỏe năm nay với kỳ trước để lọc danh sách suy giảm
     const loadDeclinedList = async () => {
       setLoading(true);
       setError('');

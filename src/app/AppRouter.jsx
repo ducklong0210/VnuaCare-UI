@@ -25,6 +25,7 @@ function canAccessTab(tabId, userRole) {
   return menuItem.roles.includes(userRole);
 }
 
+// Thành phần định tuyến chính phân luồng giao diện theo vai trò người dùng
 function AppRouter() {
   const { user } = useAuth();
   const { activeTab } = useNavigation();

@@ -14,6 +14,7 @@ import { formatDate, getClassificationMeta, getStatusMeta } from '../../utils/he
 import { IconCheck, IconLogout, IconRecords, IconRefreshCw, IconSearch, IconSettings } from '../../components/SupportAgent/Icons.jsx';
 import './StaffPortalPage.css';
 
+// Chuẩn hóa mã giới tính từ Backend sang nhãn tiếng Việt hiển thị trên giao diện
 function formatGenderLabel(gender) {
   const clean = (gender || '').trim().toUpperCase();
   if (clean === 'NAM' || clean === 'MALE') return 'Nam';
@@ -22,6 +23,7 @@ function formatGenderLabel(gender) {
   return gender || '—';
 }
 
+// Trang Cổng Tra cứu Hồ sơ Sức khỏe và Đổi mật khẩu dành riêng cho Cán bộ / Giảng viên
 export default function StaffPortalPage() {
   const { user, logout } = useAuth();
   const { navigate } = useNavigation();
@@ -45,6 +47,7 @@ export default function StaffPortalPage() {
 
   // Toast thông báo ngắn gọn
   const [toast, setToast] = useState('');
+  // Hiển thị thông báo ngắn góc màn hình và tự ẩn sau 3 giây
   const showToast = (msg) => {
     setToast(msg);
     setTimeout(() => setToast(''), 3000);
@@ -68,6 +71,7 @@ export default function StaffPortalPage() {
   useEffect(() => {
     let isCancelled = false;
 
+    // Gọi StaffPortalService nạp thông tin cá nhân và danh sách các đợt khám của cán bộ
     const loadStaffPortalData = async () => {
       setLoadingPage(true);
       setPageError('');
@@ -114,6 +118,7 @@ export default function StaffPortalPage() {
   useEffect(() => {
     let isCancelled = false;
 
+    // Tải trọn bộ 5 phân hệ khám chi tiết cho hồ sơ đang chọn
     const loadSelectedDetail = async () => {
       if (!selectedRecordId) {
         setDetailBundle(null);
@@ -143,11 +148,13 @@ export default function StaffPortalPage() {
     };
   }, [selectedRecordId, refreshKey]);
 
+  // Đăng xuất khỏi phiên làm việc và quay về Trang chủ
   const handleLogout = () => {
     logout();
     navigate('home');
   };
 
+  // Kích hoạt tải lại toàn bộ dữ liệu hồ sơ sức khỏe từ máy chủ
   const handleRefresh = () => {
     setRefreshKey((currentKey) => currentKey + 1);
     showToast('Đang đồng bộ lại dữ liệu hồ sơ...');

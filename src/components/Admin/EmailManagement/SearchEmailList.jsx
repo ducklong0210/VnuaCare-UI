@@ -11,6 +11,7 @@ import EmailTable from './EmailTable.jsx';
 import EmailDetailModal from './EmailDetailModal.jsx';
 import HealthAlertModal from './HealthAlertModal.jsx';
 
+// Component điều phối màn hình Quản lý Nhật ký gửi Email và mở hộp thoại gửi cảnh báo sức khỏe
 export default function SearchEmailList() {
   // Dữ liệu danh sách nhật ký email
   const [emailLogs, setEmailLogs] = useState([]);
@@ -35,6 +36,7 @@ export default function SearchEmailList() {
 
   // Thông báo toast nhanh
   const [toast, setToast] = useState('');
+  // Hiển thị thông báo nhanh góc màn hình và tự ẩn sau 3.5 giây
   const showToast = (message) => {
     setToast(message);
     setTimeout(() => setToast(''), 3500);
@@ -51,6 +53,7 @@ export default function SearchEmailList() {
   useEffect(() => {
     let isCancelled = false;
 
+    // Gọi EmailService tải danh sách nhật ký gửi email theo bộ lọc và phân trang
     const loadEmailLogs = async () => {
       setLoading(true);
       setError(null);

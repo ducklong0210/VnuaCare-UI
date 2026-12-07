@@ -23,6 +23,7 @@ const INITIAL_FORM = {
     hospitalName: 'Bệnh viện Đa khoa MEDLATEC',
 };
 
+// Component điều phối màn hình Quản lý Hồ sơ Bác sĩ (lọc theo chuyên khoa, thêm/sửa/xóa)
 export default function SearchDoctorList() {
     // Dữ liệu danh sách bác sĩ, chuyên khoa và tài khoản người dùng
     const [doctors, setDoctors] = useState([]); // Mảng danh sách bác sĩ hiển thị trên bảng
@@ -43,6 +44,7 @@ export default function SearchDoctorList() {
 
     // Thông báo toast
     const [toast, setToast] = useState(''); // Chuỗi thông báo nổi góc màn hình (tự ẩn sau 3 giây)
+    // Hiển thị thông báo nhanh góc màn hình và tự ẩn sau 3 giây
     const showToast = (message) => {
         setToast(message);
         setTimeout(() => {
@@ -64,6 +66,7 @@ export default function SearchDoctorList() {
     useEffect(() => {
         let isCancelled = false;
 
+        // Gọi song song danh mục chuyên khoa và danh sách tài khoản vai trò bác sĩ
         const loadInitialData = async () => {
             try {
                 const [specialtyResponse, userResponse] = await Promise.allSettled([
@@ -101,6 +104,7 @@ export default function SearchDoctorList() {
     useEffect(() => {
         let isCancelled = false;
 
+        // Gọi DoctorService tải danh sách bác sĩ theo từ khóa, chuyên khoa và phân trang
         const loadDoctors = async () => {
             setLoading(true);
             setError(null);

@@ -23,6 +23,7 @@ const INITIAL_INTERNAL_EXAM = {
   examiningDoctorId: '', // Bác sĩ khám
 };
 
+// Tab 2: Quản lý kết quả khám lâm sàng Nội khoa tổng quát (6 hệ cơ quan)
 export default function InternalMedicineTab({ recordId, doctorsList = [], classifications = [], showToast }) {
   const [formData, setFormData] = useState(INITIAL_INTERNAL_EXAM); // Đối tượng dữ liệu biểu mẫu khám nội khoa 6 hệ cơ quan
   const [loading, setLoading] = useState(false); // trạng thái đang tải dữ liệu
@@ -34,6 +35,7 @@ export default function InternalMedicineTab({ recordId, doctorsList = [], classi
   useEffect(() => {
     let isCancelled = false;
 
+    // Gọi API lấy dữ liệu khám Nội khoa hiện có của hồ sơ khám
     const loadData = async () => {
       if (!recordId) return;
       setLoading(true);

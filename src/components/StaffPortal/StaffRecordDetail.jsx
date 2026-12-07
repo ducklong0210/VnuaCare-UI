@@ -22,12 +22,14 @@ const CLINICAL_TABS = [
   { key: 'LAB_TESTS', label: 'Xét nghiệm' },
 ];
 
+// Tra cứu tên chuyên khoa tiếng Việt theo mã chuyên khoa (EYE, ENT, DENTAL...)
 function getSpecialtyDisplayName(code) {
   const normalized = (code || '').trim().toUpperCase();
   const found = CLINICAL_SPECIALTIES_CONFIG.find((c) => c.code === normalized);
   return found ? found.defaultName : code || 'Chuyên khoa';
 }
 
+// Hiển thị các trường thông số chuyên biệt tương ứng với từng chuyên khoa lẻ
 function renderSpecialistFields(exam) {
   const code = (exam.specialtyType || '').trim().toUpperCase();
 
@@ -96,6 +98,7 @@ function renderSpecialistFields(exam) {
   return <p className="sp-prose-block">{singleDesc}</p>;
 }
 
+// Component hiển thị chi tiết bệnh án và 5 tab chuyên môn ở chế độ chỉ đọc cho Cán bộ
 export default function StaffRecordDetail({ selectedRecord, detailBundle, loadingDetail }) {
   const [activeTab, setActiveTab] = useState('VITAL_SIGNS');
 

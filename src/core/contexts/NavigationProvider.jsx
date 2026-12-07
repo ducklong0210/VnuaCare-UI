@@ -7,6 +7,7 @@ import { useState, useEffect } from 'react';
 import { NavigationContext } from './navigationContext.js';
 import { ROLES } from '../../utils/index.js';
 
+// Xác định màn hình mặc định khi mới mở trang dựa trên trạng thái đăng nhập và vai trò hiện tại
 function getDefaultTab() {
   const token = localStorage.getItem('accessToken') || sessionStorage.getItem('accessToken');
   if (!token) return 'home';
@@ -21,18 +22,22 @@ function getDefaultTab() {
   return 'dashboard';
 }
 
+// Provider cung cấp trạng thái tab hiện tại và hàm điều hướng không tải lại trang
 export function NavigationProvider({ children }) {
   const [activeTab, setActiveTab] = useState(() => {
     const path = window.location.pathname.replace('/', '').trim();
     return path || getDefaultTab();
   });
 
+  // Chuyển sang tab mới và đồng bộ đường dẫn trên thanh địa chỉ trình duyệt
   const navigate = (tabId) => {
     setActiveTab(tabId);
     window.history.pushState(null, '', `/${tabId}`);
   };
 
+  // Lắng nghe nút Quay lại / Tiến tới của trình duyệt để cập nhật lại tab đang mở
   useEffect(() => {
+    // Đồng bộ lại activeTab mỗi khi người dùng bấm nút Back/Forward của trình duyệt
     const handlePopState = () => {
       const path = window.location.pathname.replace('/', '').trim();
       setActiveTab(path || getDefaultTab());

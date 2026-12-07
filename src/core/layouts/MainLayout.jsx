@@ -10,6 +10,7 @@ import Footer from './components/Footer.jsx';
 import './MainLayout.css';
 import '../../styles/admin.css';
 
+// Khung bố cục chính cho các màn hình quản trị (Header + Sidebar responsive + Nội dung + Footer)
 export default function MainLayout({ children, activeTab }) {
   // Trạng thái thu gọn/mở rộng Sidebar trên desktop (lưu vào localStorage để giữ nguyên khi chuyển trang)
   const [sidebarCollapsed, setSidebarCollapsed] = useState(
@@ -19,6 +20,7 @@ export default function MainLayout({ children, activeTab }) {
   // Trạng thái đóng/mở ngăn kéo menu trên tablet và điện thoại
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
+  // Chuyển đổi trạng thái thu gọn/mở rộng thanh menu bên trái trên máy tính và lưu vào localStorage
   const handleToggleSidebar = () => {
     setSidebarCollapsed((currentCollapsed) => {
       const nextCollapsed = !currentCollapsed;
@@ -27,10 +29,12 @@ export default function MainLayout({ children, activeTab }) {
     });
   };
 
+  // Bật hoặc tắt ngăn kéo menu trượt trên thiết bị tablet và điện thoại
   const handleToggleMobileMenu = () => {
     setMobileMenuOpen((currentOpen) => !currentOpen);
   };
 
+  // Đóng ngăn kéo menu trượt trên thiết bị di động
   const handleCloseMobileMenu = () => {
     setMobileMenuOpen(false);
   };

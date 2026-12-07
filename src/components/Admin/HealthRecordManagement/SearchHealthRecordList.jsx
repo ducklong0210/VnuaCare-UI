@@ -36,6 +36,7 @@ const INITIAL_FORM = {
   campaignName: '', // Tên đợt khám
 };
 
+// Container điều phối màn hình Quản lý Hồ sơ khám sức khỏe và các hộp thoại thao tác
 export default function SearchHealthRecordList() {
   // Dữ liệu danh sách hồ sơ khám và các danh mục tra cứu
   const [records, setRecords] = useState([]);
@@ -64,6 +65,7 @@ export default function SearchHealthRecordList() {
 
   // Thông báo toast nhanh
   const [toast, setToast] = useState('');
+  // Hiển thị thông báo nhanh góc màn hình và tự ẩn sau 3 giây
   const showToast = (message) => {
     setToast(message);
     setTimeout(() => setToast(''), 3000);
@@ -87,6 +89,7 @@ export default function SearchHealthRecordList() {
   useEffect(() => {
     let isCancelled = false;
 
+    // Gọi song song 6 danh mục chọn (đợt khám, khoa/phòng, phân loại, trạng thái, cán bộ, bác sĩ)
     const loadInitialLookups = async () => {
       try {
         const [
@@ -135,6 +138,7 @@ export default function SearchHealthRecordList() {
   useEffect(() => {
     let isCancelled = false;
 
+    // Gọi API lọc và phân trang danh sách hồ sơ khám theo bộ lọc hiện tại
     const loadRecords = async () => {
       setLoading(true);
       setError(null);
@@ -218,6 +222,7 @@ export default function SearchHealthRecordList() {
     setModalMode(ModelMode.EDIT);
   };
 
+  // Đóng hộp thoại Thêm/Sửa hồ sơ và xóa thông báo lỗi cũ
   const handleCloseModal = () => {
     setModalMode(null);
     setModalError('');
@@ -322,7 +327,7 @@ export default function SearchHealthRecordList() {
       {/* Tiêu đề trang & Nút tạo mới */}
       <div className="page-header-row">
         <div>
-          <h2 className="main-title">Hồ sơ khám cán bộ</h2>
+          <h2 className="main-title" >Hồ sơ khám cán bộ</h2>
           <span className="main-desc">
             Quản lý và theo dõi hồ sơ khám sức khỏe định kỳ ({totalCount} hồ sơ)
           </span>

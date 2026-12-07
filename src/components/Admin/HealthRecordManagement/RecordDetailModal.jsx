@@ -23,6 +23,7 @@ const RECORD_TABS = [
   { key: 'LAB_TESTS', label: '5. Xét Nghiệm (Máu, Nước tiểu)' },
 ];
 
+// Hiển thị cửa sổ chi tiết 5 chuyên môn khám sức khỏe của một cán bộ và nút xuất phiếu PDF
 export default function RecordDetailModal({
   record,
   onClose,
@@ -33,6 +34,7 @@ export default function RecordDetailModal({
   const [toast, setToast] = useState(''); // Thông báo nhanh góc trên cửa sổ
   const [exportingPdf, setExportingPdf] = useState(false); // Trạng thái đang xuất file PDF từ Backend
 
+  // Hiển thị thông báo nhanh trong cửa sổ chi tiết và tự ẩn sau 3 giây
   const showToast = (msg) => {
     setToast(msg);
     setTimeout(() => setToast(''), 3000);
@@ -134,7 +136,7 @@ export default function RecordDetailModal({
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
             <button
               type="button"
-              className="admin-btn admin-btn-primary"
+              className="btn btn-primary"
               style={{ height: '32px', fontSize: '12px', padding: '0 12px' }}
               onClick={handleExportPdf}
               disabled={exportingPdf}

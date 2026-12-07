@@ -16,6 +16,7 @@ import {
   IconRefreshCw, // Icon mũi tên xoay tròn (nút Làm mới dữ liệu)
 } from '../../SupportAgent/Icons.jsx';
 
+// Component màn hình Bảng điều khiển tổng quan thống kê số liệu và biểu đồ sức khỏe
 export default function DashboardManager() {
   const { user } = useAuth(); // Lấy thông tin tài khoản đang đăng nhập từ AuthContext
   const { navigate } = useNavigation(); // Hàm chuyển trang nội bộ giữa các tab quản trị
@@ -47,6 +48,7 @@ export default function DashboardManager() {
     // Cờ kiểm soát: chuyển thành true nếu người dùng rời trang trước khi API kịp trả về (tránh cập nhật state lên component đã đóng)
     let isCancelled = false;
 
+    // Gọi song song 4 API thống kê tổng số cán bộ, bác sĩ, hồ sơ và đợt khám
     const loadDashboardStats = async () => {
       setLoading(true);
       setError('');

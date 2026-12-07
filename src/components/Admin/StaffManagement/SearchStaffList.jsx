@@ -27,6 +27,7 @@ const INITIAL_FORM = {
     avatarUrl: '',
 };
 
+// Component điều phối màn hình Quản lý Hồ sơ Cán bộ / Giảng viên (lọc theo khoa, thêm/sửa/xóa)
 export default function SearchStaffList() {
     // Dữ liệu danh sách cán bộ, phòng ban và tài khoản người dùng
     const [staffs, setStaffs] = useState([]); // Mảng danh sách cán bộ hiển thị trên bảng
@@ -47,6 +48,7 @@ export default function SearchStaffList() {
 
     // Thông báo toast
     const [toast, setToast] = useState(''); // Chuỗi thông báo nổi góc màn hình (tự ẩn sau 3 giây)
+    // Hiển thị thông báo nhanh góc màn hình và tự ẩn sau 3 giây
     const showToast = (message) => {
         setToast(message);
         setTimeout(() => {
@@ -68,6 +70,7 @@ export default function SearchStaffList() {
     useEffect(() => {
         let isCancelled = false;
 
+        // Gọi song song danh mục khoa/phòng ban và danh sách tài khoản vai trò cán bộ
         const loadInitialData = async () => {
             try {
                 const [departmentResponse, userResponse] = await Promise.allSettled([
@@ -105,6 +108,7 @@ export default function SearchStaffList() {
     useEffect(() => {
         let isCancelled = false;
 
+        // Gọi StaffService tải danh sách cán bộ theo từ khóa, khoa/phòng và phân trang
         const loadStaffs = async () => {
             setLoading(true);
             setError(null);

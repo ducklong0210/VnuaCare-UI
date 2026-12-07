@@ -12,6 +12,7 @@ import CampaignTable from './CampaignTable.jsx';
 import CampaignDetail from './CampaignDetail.jsx';
 import './CampaignManagement.css';
 
+// Component màn hình chính quản lý danh sách, lọc và thao tác Đợt khám sức khỏe
 export default function SearchCampaignList() {
   const [campaigns, setCampaigns] = useState([]);
   const [totalCount, setTotalCount] = useState(0);
@@ -29,6 +30,7 @@ export default function SearchCampaignList() {
   const [selectedCampaign, setSelectedCampaign] = useState(null);
   const [toastMessage, setToastMessage] = useState('');
 
+  // Hiển thị thông báo ngắn góc màn hình và tự ẩn sau 3 giây
   const showToast = (message) => {
     setToastMessage(message);
     setTimeout(() => setToastMessage(''), 3000);
@@ -37,6 +39,7 @@ export default function SearchCampaignList() {
   // Tải danh mục các năm có đợt khám cho ô lọc Năm
   useEffect(() => {
     let isCancelled = false;
+    // Tải danh sách toàn bộ đợt khám để trích xuất các năm duy nhất cho bộ lọc
     const loadYears = async () => {
       try {
         const allList = await CampaignService.getAllCampaigns();
@@ -59,6 +62,7 @@ export default function SearchCampaignList() {
   // Tải danh sách đợt khám theo điều kiện lọc và phân trang
   useEffect(() => {
     let isCancelled = false;
+    // Tải danh sách đợt khám theo từ khóa, năm, trạng thái và phân trang
     const loadCampaigns = async () => {
       setLoading(true);
       try {
@@ -93,32 +97,38 @@ export default function SearchCampaignList() {
 
   const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
 
+  // Mở hộp thoại Thêm mới đợt khám sức khỏe
   const handleOpenCreate = () => {
     setSelectedCampaign(null);
     setModalMode(ModelMode.CREATE);
   };
 
+  // Mở hộp thoại Cập nhật thông tin đợt khám đang chọn
   const handleOpenEdit = (campaign) => {
     setSelectedCampaign(campaign);
     setModalMode(ModelMode.EDIT);
   };
 
+  // Mở hộp thoại xác nhận Xóa đợt khám đang chọn
   const handleOpenDelete = (campaign) => {
     setSelectedCampaign(campaign);
     setModalMode(ModelMode.DELETE);
   };
 
+  // Đóng modal và đặt lại trạng thái đợt khám đang chọn
   const handleCloseModal = () => {
     setModalMode(null);
     setSelectedCampaign(null);
   };
 
+  // Đóng modal, làm mới danh sách và hiện thông báo sau khi lưu/xóa thành công
   const handleSaved = (successMessage) => {
     handleCloseModal();
     setRefreshKey((currentKey) => currentKey + 1);
     showToast(successMessage);
   };
 
+  // Đặt lại toàn bộ bộ lọc tìm kiếm đợt khám về mặc định
   const handleResetFilter = () => {
     setSearchQuery('');
     setYearFilter('ALL');

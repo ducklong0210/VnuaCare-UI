@@ -22,6 +22,7 @@ const INITIAL_VITAL_SIGNS = {
   measuredBy: '', // Người đo
 };
 
+// Tab 1: Quản lý đo thể lực và chỉ số sinh tồn (tự tính BMI WHO châu Á & đánh giá huyết áp)
 export default function VitalSignsTab({ recordId, doctorsList = [], showToast }) {
   const [formData, setFormData] = useState(INITIAL_VITAL_SIGNS); // Đối tượng dữ liệu biểu mẫu chỉ số thể lực & chỉ số sinh tồn
   const [loading, setLoading] = useState(false); // Trạng thái đang tải dữ liệu chỉ số sinh tồn
@@ -33,6 +34,7 @@ export default function VitalSignsTab({ recordId, doctorsList = [], showToast })
   useEffect(() => {
     let isCancelled = false;
 
+    // Gọi API lấy dữ liệu chỉ số sinh tồn hiện có của hồ sơ khám
     const loadData = async () => {
       if (!recordId) return;
       setLoading(true);
