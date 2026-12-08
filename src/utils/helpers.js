@@ -71,7 +71,7 @@ export function evaluateBmi(bmiValue) {
   return { text: 'Béo phì / Cần theo dõi', tone: 'danger', tagClass: 'badge-danger' };
 }
 
-// Đánh giá phân loại mức huyết áp (tâm thu / tâm trương, đơn vị mmHg)
+// Đánh giá phân loại mức huyết áp theo chuẩn Bộ Y tế (tâm thu / tâm trương, mmHg)
 export function evaluateBloodPressure(systolic, diastolic) {
   const sys = Number(systolic) || 0;
   const dia = Number(diastolic) || 0;
@@ -80,16 +80,44 @@ export function evaluateBloodPressure(systolic, diastolic) {
     return null;
   }
 
+  // Tăng huyết áp tâm thu đơn độc: HATT >= 140 và HATTr < 90 (phân độ 1, 2, 3 theo mức HATT chuẩn Bộ Y tế)
+  if (sys >= 140 && dia < 90) {
+    if (sys >= 180) {
+      return { text: 'Tăng huyết áp tâm thu đơn độc (Độ 3)', tone: 'danger', tagClass: 'badge-danger' };
+    }
+    if (sys >= 160) {
+      return { text: 'Tăng huyết áp tâm thu đơn độc (Độ 2)', tone: 'danger', tagClass: 'badge-danger' };
+    }
+    return { text: 'Tăng huyết áp tâm thu đơn độc (Độ 1)', tone: 'danger', tagClass: 'badge-danger' };
+  }
+
+  // Tăng huyết áp độ 3: HATT >= 180 hoặc HATTr >= 110
+  if (sys >= 180 || dia >= 110) {
+    return { text: 'Tăng huyết áp độ 3', tone: 'danger', tagClass: 'badge-danger' };
+  }
+
+  // Tăng huyết áp độ 2: HATT 160 - 179 hoặc HATTr 100 - 109
+  if (sys >= 160 || dia >= 100) {
+    return { text: 'Tăng huyết áp độ 2', tone: 'danger', tagClass: 'badge-danger' };
+  }
+  // Tăng huyết áp độ 1: HATT 140 - 159 hoặc HATTr 90 - 99
   if (sys >= 140 || dia >= 90) {
-    return { text: 'Tăng huyết áp', tone: 'danger', tagClass: 'badge-danger' };
+    return { text: 'Tăng huyết áp độ 1', tone: 'danger', tagClass: 'badge-danger' };
   }
+  // Bình thường cao (Tiền tăng huyết áp): HATT 130 - 139 hoặc HATTr 85 - 89
+  if (sys >= 130 || dia >= 85) {
+    return { text: 'Bình thường cao (Tiền tăng huyết áp)', tone: 'warning', tagClass: 'badge-warning' };
+  }
+  // Bình thường: HATT 120 - 129 hoặc HATTr 80 - 84
   if (sys >= 120 || dia >= 80) {
-    return { text: 'Tiền tăng huyết áp', tone: 'warning', tagClass: 'badge-warning' };
+    return { text: 'Huyết áp bình thường', tone: 'success', tagClass: 'badge-success' };
   }
+  // Hạ huyết áp (bảo vệ lâm sàng tránh báo nhầm huyết áp tụt là tối ưu)
   if (sys < 90 || dia < 60) {
     return { text: 'Huyết áp thấp', tone: 'warning', tagClass: 'badge-warning' };
   }
-  return { text: 'Huyết áp bình thường', tone: 'success', tagClass: 'badge-success' };
+  // Tối ưu: HATT < 120 và HATTr < 80
+  return { text: 'Huyết áp tối ưu', tone: 'success', tagClass: 'badge-success' };
 }
 
 // Xác định cấp xếp loại sức khỏe theo chuẩn Bộ Y tế (Loại I -> Loại V, tránh Loại II nhận nhầm Loại III)
