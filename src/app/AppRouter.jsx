@@ -15,6 +15,7 @@ import HealthRecordsPage from '../pages/health-records/HealthRecordsPage.jsx';
 import StaffManagerPage from '../pages/staff-manager/StaffManagerPage.jsx';
 import CampaignManagerPage from '../pages/campaign-manager/CampaignManagerPage.jsx';
 import EmailManagerPage from '../pages/email-manager/EmailManagerPage.jsx';
+import AuditLogManagerPage from '../pages/audit-log-manager/AuditLogManagerPage.jsx';
 import SettingsAdmin from '../pages/settings/SettingsAdmin.jsx';
 import StaffPortalPage from '../pages/staff-portal/StaffPortalPage.jsx';
 
@@ -66,6 +67,8 @@ function AppRouter() {
       return <StaffManagerPage />;
     case 'emails':
       return <EmailManagerPage />;
+    case 'audit-logs':
+      return <AuditLogManagerPage />;
     case 'settings':
       return <SettingsAdmin />;
     case 'dashboard':

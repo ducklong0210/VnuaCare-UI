@@ -1,0 +1,312 @@
+/* ==============================================================================
+   AUDIT LOG MANAGEMENT STYLESHEET
+   Nhật ký chỉnh sửa dữ liệu hệ thống (vc_audit_logs) - VnuaCare
+   ============================================================================== */
+
+.audit-date-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.audit-date-label {
+  font-size: 12px;
+  color: #64748b;
+  white-space: nowrap;
+}
+
+.audit-date-input {
+  height: 34px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  font-size: 12.5px;
+  color: #334155;
+  background-color: #ffffff;
+  outline: none;
+}
+
+.audit-date-input:focus {
+  border-color: #0f766e;
+}
+
+.audit-actor-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.audit-actor-sub {
+  font-size: 11.5px;
+  color: #64748b;
+}
+
+.audit-action-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.audit-action-pill.is-create {
+  background-color: #ecfdf5;
+  color: #15803d;
+  border: 1px solid #bbf7d0;
+}
+
+.audit-action-pill.is-update {
+  background-color: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+}
+
+.audit-action-pill.is-delete {
+  background-color: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+}
+
+.audit-action-pill.is-other {
+  background-color: #f1f5f9;
+  color: #475569;
+  border: 1px solid #e2e8f0;
+}
+
+.audit-target-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.audit-table-badge {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  background-color: #f0fdfa;
+  color: #0f766e;
+  border: 1px solid #ccfbf1;
+}
+
+.audit-table-raw {
+  font-size: 11px;
+  color: #94a3b8;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.audit-summary-cell {
+  max-width: 280px;
+  font-size: 12.5px;
+  color: #334155;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.audit-pagination-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.audit-page-size-selector {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.audit-page-size-select {
+  width: 84px;
+  height: 28px;
+  padding: 0 4px;
+  font-size: 12px;
+}
+
+.audit-pagination-ellipsis {
+  padding: 0 4px;
+  color: #94a3b8;
+}
+
+/* Modal chi tiết thay đổi */
+.audit-detail-modal-card {
+  max-width: 860px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.audit-detail-body {
+  overflow-y: auto;
+  max-height: calc(90vh - 120px);
+}
+
+.audit-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px 16px;
+  padding: 12px 14px;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+}
+
+.audit-meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.audit-meta-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.audit-meta-value {
+  font-size: 13px;
+  color: #0f172a;
+  font-weight: 500;
+  word-break: break-word;
+}
+
+.audit-diff-wrap {
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  overflow: hidden;
+  background-color: #ffffff;
+}
+
+.audit-diff-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  background-color: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.audit-raw-toggle {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+  padding: 4px 10px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #0f766e;
+  cursor: pointer;
+}
+
+.audit-raw-toggle:hover {
+  background-color: #f0fdfa;
+  border-color: #0f766e;
+}
+
+.audit-diff-table td {
+  vertical-align: top;
+  word-break: break-word;
+  white-space: pre-wrap;
+  font-size: 12.5px;
+}
+
+.audit-field-name {
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.audit-field-key {
+  font-size: 11px;
+  color: #94a3b8;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.audit-val-old {
+  background-color: #fef2f2;
+  color: #991b1b;
+}
+
+.audit-val-new {
+  background-color: #ecfdf5;
+  color: #166534;
+}
+
+.audit-val-empty {
+  color: #94a3b8;
+}
+
+.audit-raw-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  padding: 12px;
+}
+
+.audit-raw-box {
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  overflow: hidden;
+  background-color: #f8fafc;
+}
+
+.audit-raw-title {
+  padding: 6px 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #475569;
+  border-bottom: 1px solid #e2e8f0;
+  background-color: #f1f5f9;
+}
+
+.audit-json-pre {
+  margin: 0;
+  padding: 10px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: #1e293b;
+  overflow-x: auto;
+  max-height: 320px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+@media (max-width: 768px) {
+  .audit-meta-grid,
+  .audit-raw-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .audit-pagination-wrapper {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+  }
+}
+
+@media (max-width: 640px) {
+  .audit-date-group {
+    flex: 1 1 calc(50% - 4px);
+    min-width: 0;
+  }
+
+  .audit-date-input {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .audit-detail-modal-card {
+    max-height: 92dvh;
+  }
+}

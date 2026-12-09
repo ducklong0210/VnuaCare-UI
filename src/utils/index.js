@@ -3,7 +3,7 @@
 // Chứa METHODS, ROLES, ROLE_LABELS, MENU_ITEMS, STAT_CARDS, trạng thái hồ sơ, phân loại sức khỏe và màu sắc
 //
 
-import { IconSettings, IconDashboard, IconUsers, IconStaffs, IconDoctors, IconRecords, IconCampaigns, IconMail } from '../components/SupportAgent/Icons.jsx';
+import { IconSettings, IconDashboard, IconUsers, IconStaffs, IconDoctors, IconRecords, IconCampaigns, IconMail, IconHistory } from '../components/SupportAgent/Icons.jsx';
 
 
 
@@ -175,6 +175,26 @@ export const CAMPAIGN_STATUSES = [
     { value: 'CANCELLED', label: 'Đã hủy' },
 ];
 
+export const AUDIT_ACTION_TYPES = [
+    { value: 'CREATE', label: 'Thêm mới' },
+    { value: 'UPDATE', label: 'Cập nhật' },
+    { value: 'DELETE', label: 'Xóa dữ liệu' },
+];
+
+export const AUDIT_TARGET_TABLES = [
+    { value: 'vc_health_checkup_records', label: 'Hồ sơ khám sức khỏe' },
+    { value: 'vc_vital_signs', label: 'Chỉ số sinh tồn & Thể lực' },
+    { value: 'vc_internal_medicine_exams', label: 'Phiếu khám Nội khoa' },
+    { value: 'vc_specialist_exams', label: 'Phiếu khám Chuyên khoa' },
+    { value: 'vc_diagnostic_reports', label: 'Chẩn đoán hình ảnh' },
+    { value: 'vc_lab_test_orders', label: 'Phiếu xét nghiệm' },
+    { value: 'vc_lab_test_results', label: 'Kết quả chỉ số xét nghiệm' },
+    { value: 'vc_checkup_campaigns', label: 'Đợt khám sức khỏe' },
+    { value: 'vc_staffs', label: 'Hồ sơ cán bộ / giảng viên' },
+    { value: 'vc_doctors', label: 'Hồ sơ bác sĩ' },
+    { value: 'vc_users', label: 'Tài khoản người dùng' },
+];
+
 export const MENU_ITEMS = [
     { id: 'dashboard', label: 'Bảng điều khiển', Icon: IconDashboard, roles: [ROLES.SUPER_ADMIN, ROLES.HEALTH_ADMIN, ROLES.DOCTOR] },
     { id: 'records', label: 'Hồ sơ khám cán bộ', Icon: IconRecords, roles: [ROLES.SUPER_ADMIN, ROLES.HEALTH_ADMIN, ROLES.DOCTOR] },
@@ -182,6 +202,7 @@ export const MENU_ITEMS = [
     { id: 'staffs', label: 'Quản lý nhân viên', Icon: IconStaffs, roles: [ROLES.SUPER_ADMIN, ROLES.HEALTH_ADMIN] },
     { id: 'doctors', label: 'Quản lý bác sĩ', Icon: IconDoctors, roles: [ROLES.SUPER_ADMIN, ROLES.HEALTH_ADMIN] },
     { id: 'emails', label: 'Nhật ký gửi email', Icon: IconMail, roles: [ROLES.SUPER_ADMIN, ROLES.HEALTH_ADMIN] },
+    { id: 'audit-logs', label: 'Nhật ký chỉnh sửa', Icon: IconHistory, roles: [ROLES.SUPER_ADMIN, ROLES.HEALTH_ADMIN] },
     { id: 'users', label: 'Quản lý người dùng', Icon: IconUsers, roles: [ROLES.SUPER_ADMIN] },
     { id: 'settings', label: 'Cài đặt', Icon: IconSettings, roles: [ROLES.SUPER_ADMIN, ROLES.HEALTH_ADMIN, ROLES.DOCTOR] },
 ];

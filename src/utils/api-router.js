@@ -124,3 +124,8 @@ export const cacheRouter = {
   cleanByPrefix: (prefix) => `/api/v1/cache/clean-by-prefix?prefix=${encodeURIComponent(prefix)}`,
 };
 
+export const auditLogRouter = {
+  getFilter: '/api/v1/auditlogs/filter',
+  getById: (id) => `/api/v1/auditlogs/${id}`,
+};
+

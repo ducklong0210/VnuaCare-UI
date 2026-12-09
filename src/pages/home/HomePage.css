@@ -20,7 +20,7 @@
    ============================================================================== */
 
 .home-navbar {
-  position: sticky;
+  position: fixed;
   top: 0;
   z-index: 100;
   width: 100%;
@@ -32,7 +32,7 @@
 .home-nav-inner {
   max-width: 1180px;
   margin: 0 auto;
-  height: 78px;
+  height: 98px;
   padding: 0 24px;
   display: flex;
   align-items: center;
@@ -138,11 +138,12 @@
 .home-hero {
   background: linear-gradient(180deg, #ffffff 0%, #f1f7f6 100%);
   border-bottom: 1px solid #dde6ec;
-  padding: 56px 24px 64px;
+  padding:64px;
+  margin-top: 98px;
 }
 
 .home-hero-grid {
-  max-width: 1180px;
+  max-width: auto;
   margin: 0 auto;
   display: grid;
   grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
@@ -450,9 +451,9 @@
    ============================================================================== */
 
 .home-section {
-  max-width: 1180px;
+  max-width: auto;
   margin: 0 auto;
-  padding: 64px 24px;
+  padding: 64px;
   width: 100%;
   box-sizing: border-box;
   scroll-margin-top: 76px;
