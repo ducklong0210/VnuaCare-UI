@@ -8,8 +8,6 @@ export const authorizationRouter = {
   logout: '/api/v1/authorization/logout',
   refreshToken: '/api/v1/authorization/refreshtoken',
   checkToken: '/api/v1/authorization/check-token',
-  forgotPassword: '/api/v1/authorization/forgot-password',
-  resetPassword: '/api/v1/authorization/reset-password',
 };
 
 export const userManagerRouter = {

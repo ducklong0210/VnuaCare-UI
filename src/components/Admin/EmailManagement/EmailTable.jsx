@@ -12,9 +12,6 @@ function getReferenceTypeMeta(referenceType) {
   if (cleanType === 'HealthCheckupRecord') {
     return { label: 'Cảnh báo sức khỏe', className: '' };
   }
-  if (cleanType === 'ForgotPassword') {
-    return { label: 'Khôi phục mật khẩu', className: 'type-forgot' };
-  }
   return { label: cleanType || 'Hệ thống', className: 'type-system' };
 }
 

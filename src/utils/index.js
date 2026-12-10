@@ -164,7 +164,6 @@ export const EMAIL_SENT_STATUSES = [
 
 export const EMAIL_REFERENCE_TYPES = [
     { value: 'HealthCheckupRecord', label: 'Cảnh báo hồ sơ sức khỏe' },
-    { value: 'ForgotPassword', label: 'Khôi phục mật khẩu' },
     { value: 'System', label: 'Thông báo hệ thống' },
 ];
 
