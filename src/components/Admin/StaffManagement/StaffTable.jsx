@@ -4,6 +4,7 @@
 //
 
 import { IconEdit, IconTrash } from '../../../components/SupportAgent/Icons.jsx';
+import { formatGenderLabel } from '../../../utils/helpers.js';
 
 export default function StaffTable({
     staffs = [],
@@ -104,7 +105,7 @@ export default function StaffTable({
                                             <span>{staff.email || '—'}</span>
                                         </div>
                                     </td>
-                                    <td>{staff.gender || '—'}</td>
+                                    <td>{formatGenderLabel(staff.gender)}</td>
                                     <td>{staff.departmentName || '—'}</td>
                                     <td>
                                         <div className="cell-staff">

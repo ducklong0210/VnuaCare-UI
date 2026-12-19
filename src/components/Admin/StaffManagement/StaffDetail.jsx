@@ -83,9 +83,9 @@ export default function StaffDetail({
                                     value={formData.gender}
                                     onChange={(e) => onFormChange('gender', e.target.value)}
                                 >
-                                    <option value="Nam">Nam</option>
-                                    <option value="Nữ">Nữ</option>
-                                    <option value="Khác">Khác</option>
+                                    <option value="NAM">Nam</option>
+                                    <option value="NU">Nữ</option>
+                                    <option value="KHAC">Khác</option>
                                 </select>
                             </div>
 

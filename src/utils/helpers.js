@@ -136,6 +136,27 @@ export function getClassificationMeta(classification) {
   return { label: clean, tone: 'muted' };
 }
 
+// Chuẩn hóa mã giới tính lưu DB ('NAM' | 'NU' | 'KHAC'), tương thích dữ liệu cũ có dấu hoặc tiếng Anh
+export function normalizeGenderCode(gender) {
+  const clean = (gender || '').trim().toUpperCase();
+  if (clean === 'NU' || clean === 'NỮ' || clean === 'FEMALE') {
+    return 'NU';
+  }
+  if (clean === 'KHAC' || clean === 'KHÁC' || clean === 'OTHER') {
+    return 'KHAC';
+  }
+  return 'NAM';
+}
+
+// Quy đổi mã giới tính từ DB ('NAM' / 'NU' / 'KHAC') sang nhãn tiếng Việt để hiển thị
+export function formatGenderLabel(gender) {
+  const clean = (gender || '').trim().toUpperCase();
+  if (clean === 'NAM' || clean === 'MALE') return 'Nam';
+  if (clean === 'NU' || clean === 'NỮ' || clean === 'FEMALE') return 'Nữ';
+  if (clean === 'KHAC' || clean === 'KHÁC' || clean === 'OTHER') return 'Khác';
+  return gender || '—';
+}
+
 // Chuẩn hóa nhãn tiếng Việt và mã màu hiển thị trạng thái hồ sơ khám
 export function getStatusMeta(status) {
   const code = (status || '').toUpperCase();

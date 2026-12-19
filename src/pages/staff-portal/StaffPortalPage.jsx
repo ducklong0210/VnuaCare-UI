@@ -10,18 +10,9 @@ import { StaffPortalService } from '../../services/staff/StaffPortalService.js';
 import { downloadHealthRecordPdfApi } from '../../api/recordApi.js';
 import StaffRecordDetail from '../../components/StaffPortal/StaffRecordDetail.jsx';
 import StaffAccountSection from '../../components/StaffPortal/StaffAccountSection.jsx';
-import { formatDate, getClassificationMeta, getStatusMeta } from '../../utils/helpers.js';
+import { formatDate, getClassificationMeta, getStatusMeta, formatGenderLabel } from '../../utils/helpers.js';
 import { IconCheck, IconLogout, IconRecords, IconRefreshCw, IconSearch, IconSettings } from '../../components/SupportAgent/Icons.jsx';
 import './StaffPortalPage.css';
-
-// Chuẩn hóa mã giới tính từ Backend sang nhãn tiếng Việt hiển thị trên giao diện
-function formatGenderLabel(gender) {
-  const clean = (gender || '').trim().toUpperCase();
-  if (clean === 'NAM' || clean === 'MALE') return 'Nam';
-  if (clean === 'NU' || clean === 'NỮ' || clean === 'FEMALE') return 'Nữ';
-  if (clean === 'KHAC' || clean === 'KHÁC') return 'Khác';
-  return gender || '—';
-}
 
 // Trang Cổng Tra cứu Hồ sơ Sức khỏe và Đổi mật khẩu dành riêng cho Cán bộ / Giảng viên
 export default function StaffPortalPage() {

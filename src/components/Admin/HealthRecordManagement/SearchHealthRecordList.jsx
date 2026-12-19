@@ -211,7 +211,7 @@ export default function SearchHealthRecordList() {
       recommendations: rec.recommendations || rec.recommentdations || '',
       concludedByDoctorId: rec.concludedByDoctorId ? String(rec.concludedByDoctorId) : '',
       concludedAt: rec.concludedAt || null,
-      status: rec.status || 'PENDING',
+      status: !rec.status || rec.status === 'DRAFT' ? 'PENDING' : rec.status,
       reportPdfUrl: rec.reportPdfUrl || '',
       staffName: rec.staffName || '',
       employeeCode: rec.employeeCode || '',

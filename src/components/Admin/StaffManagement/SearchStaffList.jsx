@@ -10,13 +10,14 @@ import StaffFilter from './StaffFilter.jsx';
 import StaffTable from './StaffTable.jsx';
 import StaffDetail from './StaffDetail.jsx';
 import { ModelMode, ROLES } from '../../../utils/index.js';
+import { normalizeGenderCode } from '../../../utils/helpers.js';
 // Giá trị mặc định của form cán bộ
 const INITIAL_FORM = {
     staffId: null,
     userId: '',
     staffCode: '',
     fullName: '',
-    gender: 'Nam',
+    gender: 'NAM',
     dateOfBirth: '',
     departmentId: '',
     jobTitle: '',
@@ -174,7 +175,7 @@ export default function SearchStaffList() {
             userId: staff.userId || '',
             staffCode: staff.staffCode || '',
             fullName: staff.fullName || '',
-            gender: staff.gender || 'Nam',
+            gender: normalizeGenderCode(staff.gender),
             dateOfBirth: staff.dateOfBirth ? staff.dateOfBirth.split('T')[0] : '',
             departmentId:
                 staff.departmentId ||

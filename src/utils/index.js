@@ -188,10 +188,14 @@ export const AUDIT_TARGET_TABLES = [
     { value: 'vc_diagnostic_reports', label: 'Chẩn đoán hình ảnh' },
     { value: 'vc_lab_test_orders', label: 'Phiếu xét nghiệm' },
     { value: 'vc_lab_test_results', label: 'Kết quả chỉ số xét nghiệm' },
+    { value: 'vc_lab_indicator_catalog', label: 'Danh mục chỉ số xét nghiệm' },
     { value: 'vc_checkup_campaigns', label: 'Đợt khám sức khỏe' },
     { value: 'vc_staffs', label: 'Hồ sơ cán bộ / giảng viên' },
     { value: 'vc_doctors', label: 'Hồ sơ bác sĩ' },
+    { value: 'vc_departments', label: 'Khoa / Phòng ban' },
+    { value: 'vc_specialties', label: 'Chuyên khoa khám' },
     { value: 'vc_users', label: 'Tài khoản người dùng' },
+    { value: 'vc_email_logs', label: 'Nhật ký gửi email' },
 ];
 
 export const MENU_ITEMS = [
