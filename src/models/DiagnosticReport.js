@@ -112,23 +112,24 @@ function generateClientKey() {
  */
 export class DiagnosticReport {
   constructor(data = {}) {
-    this.reportId = data.reportId || null;
-    this.clientKey = data.clientKey || (this.reportId ? `report-${this.reportId}` : generateClientKey());
-    this.recordId = data.recordId || 0;
-    this.modalityType = (data.modalityType || 'ULTRASOUND').toUpperCase();
-    this.examTitle = data.examTitle || '';
-    this.techniqueDescription = data.techniqueDescription || '';
-    this.conclusion = data.conclusion || '';
-    this.imageUrls = data.imageUrls || '';
-    this.readingDoctorId = data.readingDoctorId ? Number(data.readingDoctorId) : '';
-    this.readingDoctorName = data.readingDoctorName || '';
-    this.approvingDoctorId = data.approvingDoctorId ? Number(data.approvingDoctorId) : '';
-    this.approvingDoctorName = data.approvingDoctorName || '';
-    this.performedAt = data.performedAt ? data.performedAt.slice(0, 16) : '';
+    const safeData = data && typeof data === 'object' ? data : {};
+    this.reportId = safeData.reportId || null;
+    this.clientKey = safeData.clientKey || (this.reportId ? `report-${this.reportId}` : generateClientKey());
+    this.recordId = safeData.recordId || 0;
+    this.modalityType = (safeData.modalityType || 'ULTRASOUND').toUpperCase();
+    this.examTitle = safeData.examTitle || '';
+    this.techniqueDescription = safeData.techniqueDescription || '';
+    this.conclusion = safeData.conclusion || '';
+    this.imageUrls = safeData.imageUrls || '';
+    this.readingDoctorId = safeData.readingDoctorId ? Number(safeData.readingDoctorId) : '';
+    this.readingDoctorName = safeData.readingDoctorName || '';
+    this.approvingDoctorId = safeData.approvingDoctorId ? Number(safeData.approvingDoctorId) : '';
+    this.approvingDoctorName = safeData.approvingDoctorName || '';
+    this.performedAt = safeData.performedAt ? safeData.performedAt.slice(0, 16) : '';
 
     this.sections = [];
-    if (data.sections && Array.isArray(data.sections)) {
-      this.sections = data.sections.map((s) =>
+    if (safeData.sections && Array.isArray(safeData.sections)) {
+      this.sections = safeData.sections.map((s) =>
         s instanceof FindingSection ? s.clone() : new FindingSection(s.key, s.title, s.bullets)
       );
     }
@@ -154,6 +155,9 @@ export class DiagnosticReport {
 
   // Khởi tạo thực thể từ DTO trả về của Backend API
   static fromApi(dto) {
+    if (!dto || typeof dto !== 'object') {
+      return null;
+    }
     const report = new DiagnosticReport(dto);
     report.sections = report.parseFindingsData(dto.findingsData);
     return report;
@@ -276,7 +280,7 @@ export class DiagnosticReport {
       conclusion: this.conclusion ? this.conclusion.trim() : '',
     };
 
-    // Giữ nguyên giờ địa phương YYYY-MM-DDTHH:mm:ss để không bị trừ 7 tiếng (UTC) làm đảo thứ tự phiếu khi lưu
+    // Chuẩn hóa giờ
     const normalizedPerformedAt = this.performedAt
       ? (this.performedAt.length === 16 ? `${this.performedAt}:00` : this.performedAt)
       : `${formatLocalDateTimeInput(new Date())}:00`;

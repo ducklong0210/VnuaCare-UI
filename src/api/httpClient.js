@@ -24,8 +24,10 @@ export function getAuthHeaders() {
 export function clearAuthSessionOnUnauthorized() {
   localStorage.removeItem('user');
   localStorage.removeItem('accessToken');
+  localStorage.removeItem('refreshToken');
   sessionStorage.removeItem('user');
   sessionStorage.removeItem('accessToken');
+  sessionStorage.removeItem('refreshToken');
 
   if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
     window.dispatchEvent(new Event('vnuacare:unauthorized'));

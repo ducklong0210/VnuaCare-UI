@@ -108,13 +108,13 @@ export function evaluateBloodPressure(systolic, diastolic) {
   if (sys >= 130 || dia >= 85) {
     return { text: 'Bình thường cao (Tiền tăng huyết áp)', tone: 'warning', tagClass: 'badge-warning' };
   }
+  // Hạ huyết áp (kiểm tra trước ngưỡng bình thường để không bỏ sót trường hợp tụt tâm trương đơn độc như 125/55)
+  if (sys < 90 || dia < 60) {
+    return { text: 'Huyết áp thấp', tone: 'warning', tagClass: 'badge-warning' };
+  }
   // Bình thường: HATT 120 - 129 hoặc HATTr 80 - 84
   if (sys >= 120 || dia >= 80) {
     return { text: 'Huyết áp bình thường', tone: 'success', tagClass: 'badge-success' };
-  }
-  // Hạ huyết áp (bảo vệ lâm sàng tránh báo nhầm huyết áp tụt là tối ưu)
-  if (sys < 90 || dia < 60) {
-    return { text: 'Huyết áp thấp', tone: 'warning', tagClass: 'badge-warning' };
   }
   // Tối ưu: HATT < 120 và HATTr < 80
   return { text: 'Huyết áp tối ưu', tone: 'success', tagClass: 'badge-success' };

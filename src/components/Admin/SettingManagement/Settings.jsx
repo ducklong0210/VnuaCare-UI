@@ -8,7 +8,7 @@ import { AccountService } from '../../../services/admin/AccountService.js';
 import { getCacheStatusApi, cleanAllCacheApi } from '../../../api/cacheApi.js';
 import { useAuth } from '../../../core/contexts/useAuth.js';
 import { ROLE_LABELS, ROLES } from '../../../utils/index.js';
-import { toDateInputValue } from '../../../utils/helpers.js';
+import { toDateInputValue, normalizeGenderCode } from '../../../utils/helpers.js';
 import { IconCheck, IconRefreshCw, IconTrash } from '../../SupportAgent/Icons.jsx';
 import './Settings.css';
 
@@ -31,7 +31,7 @@ export default function Settings() {
     phoneNumber: '',
     address: '',
     avatarUrl: '',
-    gender: 'Nam',
+    gender: 'NAM',
     dateOfBirth: '',
   }); // Đối tượng dữ liệu biểu mẫu cập nhật hồ sơ cá nhân
   const [savingProfile, setSavingProfile] = useState(false); // Trạng thái đang lưu hồ sơ cá nhân
@@ -80,7 +80,7 @@ export default function Settings() {
             phoneNumber: staff?.phoneNumber || '',
             address: staff?.address || staff?.adrress || '',
             avatarUrl: staff?.avatarUrl || '',
-            gender: staff?.gender || 'Nam',
+            gender: normalizeGenderCode(staff?.gender),
             dateOfBirth: toDateInputValue(staff?.dateOfBirth),
           });
         }
@@ -357,7 +357,7 @@ export default function Settings() {
                       {profileInfo?.doctorProfile
                         ? `${profileInfo.doctorProfile.doctorCode || '—'}${profileInfo.doctorProfile.specialtyName ? ` • ${profileInfo.doctorProfile.specialtyName}` : ''}`
                         : profileInfo?.staffProfile
-                          ? `${profileInfo.staffProfile.employeeCode || '—'}${profileInfo.staffProfile.departmentName ? ` • ${profileInfo.staffProfile.departmentName}` : ''}`
+                          ? `${profileInfo.staffProfile.staffCode || '—'}${profileInfo.staffProfile.departmentName ? ` • ${profileInfo.staffProfile.departmentName}` : ''}`
                           : 'Tài khoản quản trị'}
                     </span>
                   </div>

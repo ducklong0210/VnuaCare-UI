@@ -30,9 +30,9 @@ export async function updateVitalSignsApi(vitalSignsData) {
   });
 }
 
-// Xóa chỉ số sinh tồn và thể lực theo ID hồ sơ
-export async function deleteVitalSignsApi(recordId) {
-  return await apiRequest(vitalSignsRouter.delete(recordId), {
+// Xóa chỉ số sinh tồn và thể lực theo ID bản ghi sinh tồn (vitalSignId)
+export async function deleteVitalSignsApi(vitalSignId) {
+  return await apiRequest(vitalSignsRouter.delete(vitalSignId), {
     method: METHODS.DELETE,
     defaultError: 'Lỗi khi xóa chỉ số sinh tồn',
   });

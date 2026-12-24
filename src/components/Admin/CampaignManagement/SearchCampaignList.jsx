@@ -223,9 +223,9 @@ export default function SearchCampaignList() {
               >
                 Trước
               </button>
-              <button type="button" className="btn-page active">
+              <span className="btn-page active" aria-current="page">
                 {pageNumber} / {totalPages}
-              </button>
+              </span>
               <button
                 type="button"
                 className="btn-page"

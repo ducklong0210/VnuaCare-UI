@@ -5,6 +5,7 @@
 
 import { useEffect, useState } from 'react';
 import { AuthContext } from './authContext.js';
+import { logoutRequest } from '../../api/authApi.js';
 
 // Đọc phiên đăng nhập đã lưu từ localStorage hoặc sessionStorage một cách an toàn
 function readSavedUser() {
@@ -53,20 +54,36 @@ export function AuthProvider({ children }) {
 
     otherStorage.removeItem('user');
     otherStorage.removeItem('accessToken');
+    otherStorage.removeItem('refreshToken');
 
     targetStorage.setItem('user', JSON.stringify(userData));
     if (userData.accessToken) {
       targetStorage.setItem('accessToken', userData.accessToken);
     }
+    if (userData.refreshToken) {
+      targetStorage.setItem('refreshToken', userData.refreshToken);
+    }
   };
 
-  // Hàm xử lý đăng xuất: xóa sạch cả localStorage và sessionStorage
+  // Hàm xử lý đăng xuất: thu hồi RefreshToken trên Backend và xóa sạch cả localStorage và sessionStorage
   const logout = () => {
+    const savedRefreshToken =
+      localStorage.getItem('refreshToken') ||
+      sessionStorage.getItem('refreshToken') ||
+      user?.refreshToken ||
+      null;
+
+    if (savedRefreshToken) {
+      logoutRequest(savedRefreshToken);
+    }
+
     setUser(null);
     localStorage.removeItem('user');
     localStorage.removeItem('accessToken');
+    localStorage.removeItem('refreshToken');
     sessionStorage.removeItem('user');
     sessionStorage.removeItem('accessToken');
+    sessionStorage.removeItem('refreshToken');
   };
 
   return (

@@ -54,11 +54,11 @@ export const RECORD_STATUS_COLORS = {
     CANCELLED: 'red',
 };
 
-//  GIỚI TÍNH & MÀU SẮC CHỦ ĐẠO
+//  GIỚI TÍNH & MÀU SẮC CHỦ ĐẠO (đồng nhất mã DB NAM / NU / KHAC)
 export const GENDER = {
-    MALE: 'Nam',
-    FEMALE: 'Nữ',
-    OTHER: 'Khác',
+    MALE: 'NAM',
+    FEMALE: 'NU',
+    OTHER: 'KHAC',
 };
 // Danh mục Phân loại sức khỏe chuẩn theo Bộ Y tế (Loại I - Loại V)
 export const DEFAULT_HEALTH_CLASSIFICATIONS = [
@@ -195,7 +195,6 @@ export const AUDIT_TARGET_TABLES = [
     { value: 'vc_departments', label: 'Khoa / Phòng ban' },
     { value: 'vc_specialties', label: 'Chuyên khoa khám' },
     { value: 'vc_users', label: 'Tài khoản người dùng' },
-    { value: 'vc_email_logs', label: 'Nhật ký gửi email' },
 ];
 
 export const MENU_ITEMS = [

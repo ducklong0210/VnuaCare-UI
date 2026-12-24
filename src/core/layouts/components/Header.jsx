@@ -3,19 +3,41 @@
 // Hiển thị nút mở menu mobile, logo VnuaCare, trạng thái kết nối API, thông tin tài khoản và nút đăng xuất
 //
 
+import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../../contexts/useAuth.js';
 import { useNavigation } from '../../contexts/useNavigation.js';
 import { IconBell, IconLogout } from '../../../components/SupportAgent/Icons.jsx';
-import { ROLE_LABELS } from '../../../utils/index.js';
+import { ROLE_LABELS, ROLES } from '../../../utils/index.js';
 
 export default function Header({ mobileMenuOpen = false, onToggleMobileMenu }) {
   const { user, logout } = useAuth();
   const { navigate } = useNavigation();
+  const [showNotifications, setShowNotifications] = useState(false);
+  const bellWrapRef = useRef(null);
 
   // Chữ cái đầu tên user làm avatar và chuẩn hóa vai trò chữ hoa (hỗ trợ cả fullName lẫn fullname từ API)
   const displayName = user?.fullName || user?.fullname || user?.username || 'Cán bộ y tế';
   const userInitial = displayName[0].toUpperCase();
   const normalizedRole = (user?.role || '').toUpperCase();
+  const isAdminRole = normalizedRole === ROLES.SUPER_ADMIN || normalizedRole === ROLES.HEALTH_ADMIN;
+
+  // Đóng khung thông báo nhanh khi bấm ra ngoài
+  useEffect(() => {
+    if (!showNotifications) return;
+    const handleOutsideClick = (event) => {
+      if (bellWrapRef.current && !bellWrapRef.current.contains(event.target)) {
+        setShowNotifications(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutsideClick);
+    return () => document.removeEventListener('mousedown', handleOutsideClick);
+  }, [showNotifications]);
+
+  // Chuyển nhanh tới màn hình liên quan từ danh sách thông báo
+  const handleQuickNavigate = (tabId) => {
+    setShowNotifications(false);
+    navigate(tabId);
+  };
 
   return (
     <header className="top-header">
@@ -67,10 +89,65 @@ export default function Header({ mobileMenuOpen = false, onToggleMobileMenu }) {
           Đang kết nối: VNUA API
         </span>
 
-        {/* Nút Chuông thông báo y tế */}
-        <button type="button" className="notification-bell-btn" title="Thông báo hệ thống y tế" aria-label="Thông báo hệ thống y tế">
-          <IconBell size={18} />
-        </button>
+        {/* Nút Chuông thông báo y tế kèm bảng lối tắt nhanh */}
+        <div className="notification-bell-wrap" ref={bellWrapRef}>
+          <button
+            type="button"
+            className={`notification-bell-btn ${showNotifications ? 'active' : ''}`}
+            onClick={() => setShowNotifications((currentOpen) => !currentOpen)}
+            title="Thông báo hệ thống y tế"
+            aria-label="Thông báo hệ thống y tế"
+            aria-expanded={showNotifications}
+          >
+            <IconBell size={18} />
+          </button>
+
+          {showNotifications && (
+            <div className="notification-popover" role="dialog" aria-label="Thông báo hệ thống y tế">
+              <div className="notification-popover-head">
+                <span>Trung tâm thông báo y tế</span>
+                <button
+                  type="button"
+                  className="notification-close-btn"
+                  onClick={() => setShowNotifications(false)}
+                  aria-label="Đóng thông báo"
+                >
+                  ×
+                </button>
+              </div>
+              <div className="notification-popover-list">
+                <button
+                  type="button"
+                  className="notification-item-btn"
+                  onClick={() => handleQuickNavigate('records')}
+                >
+                  <strong>Hồ sơ khám sức khỏe cán bộ</strong>
+                  <span>Tra cứu, cập nhật 5 chuyên môn và xuất phiếu PDF</span>
+                </button>
+                {isAdminRole && (
+                  <>
+                    <button
+                      type="button"
+                      className="notification-item-btn"
+                      onClick={() => handleQuickNavigate('emails')}
+                    >
+                      <strong>Cảnh báo sức khỏe &amp; Nhật ký Email</strong>
+                      <span>Kiểm tra cán bộ suy giảm sức khỏe và lịch sử gửi mail</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="notification-item-btn"
+                      onClick={() => handleQuickNavigate('audit-logs')}
+                    >
+                      <strong>Nhật ký chỉnh sửa dữ liệu</strong>
+                      <span>Theo dõi lịch sử thêm, sửa, xóa trên toàn hệ thống</span>
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
 
         <div className="header-divider" aria-hidden="true"></div>
 
