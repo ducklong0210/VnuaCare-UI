@@ -5,6 +5,7 @@
 
 import { IconEdit, IconTrash } from '../../SupportAgent/Icons.jsx';
 
+// Bảng hiển thị danh sách bác sĩ kèm cột Trạng thái tài khoản, nút Sửa/Xóa hồ sơ và phân trang
 export default function DoctorTable({
   doctors = [],
   loading = false,

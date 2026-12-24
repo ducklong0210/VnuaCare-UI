@@ -439,6 +439,7 @@ export function IconHistory({ className = '', size = 20 }) {
   );
 }
 
+// Biểu tượng ổ khóa (dùng cho nút Khóa tài khoản người dùng)
 export function IconLock({ className = '', size = 15 }) {
   return (
     <svg
@@ -458,6 +459,7 @@ export function IconLock({ className = '', size = 15 }) {
   );
 }
 
+// Biểu tượng mở khóa (dùng cho nút Mở khóa tài khoản đang bị khóa)
 export function IconUnlock({ className = '', size = 15 }) {
   return (
     <svg

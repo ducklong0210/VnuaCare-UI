@@ -5,6 +5,7 @@
 
 import { IconEdit, IconLock, IconUnlock, IconTrash } from '../../SupportAgent/Icons.jsx';
 import { ROLE_LABELS } from '../../../utils/index.js';
+// Bảng hiển thị danh sách tài khoản người dùng cùng 3 nút thao tác (Sửa, Khóa/Mở khóa, Xóa vĩnh viễn) và phân trang
 export default function AccountTable({
   users = [],
   loading = false,

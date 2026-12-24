@@ -6,6 +6,7 @@
 import { IconEdit, IconTrash } from '../../../components/SupportAgent/Icons.jsx';
 import { formatGenderLabel } from '../../../utils/helpers.js';
 
+// Bảng hiển thị danh sách cán bộ kèm cột Trạng thái tài khoản, nút Sửa/Xóa hồ sơ và phân trang
 export default function StaffTable({
     staffs = [],
     loading = false,
