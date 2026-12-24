@@ -8,6 +8,7 @@ import {
   getUserByIdApi,
   createUserApi,
   updateUserApi,
+  lockUserApi,
   deleteUserApi,
   getUserSelectApi,
   getMyProfileApi,
@@ -28,7 +29,10 @@ export const AccountService = {
   // Cập nhật thông tin tài khoản và vai trò
   updateAccount: updateUserApi,
 
-  // Xóa / vô hiệu hóa tài khoản
+  // Khóa hoặc mở khóa tài khoản (giữ nguyên dữ liệu)
+  lockAccount: lockUserApi,
+
+  // Xóa vĩnh viễn tài khoản khỏi CSDL
   deleteAccount: deleteUserApi,
 
   // Lấy danh sách tài khoản chọn lọc (theo vai trò)

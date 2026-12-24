@@ -31,13 +31,14 @@ export default function DoctorTable({
               <th className="doctor-th-specialty">Chuyên khoa</th>
               <th className="doctor-th-license">Chứng chỉ hành nghề</th>
               <th className="doctor-th-hospital">Bệnh viện công tác</th>
+              <th className="doctor-th-status">Trạng thái</th>
               <th className="doctor-th-action">Thao tác</th>
             </tr>
           </thead>
           <tbody>
             {loading && (
               <tr>
-                <td colSpan={6} className="empty-cell">
+                <td colSpan={7} className="empty-cell">
                   <div className="empty-wrap">
                     <span className="empty-title">Đang tải dữ liệu bác sĩ...</span>
                   </div>
@@ -47,7 +48,7 @@ export default function DoctorTable({
 
             {!loading && error && (
               <tr>
-                <td colSpan={6} className="empty-cell">
+                <td colSpan={7} className="empty-cell">
                   <div className="empty-wrap">
                     <span className="empty-title text-danger">Đã xảy ra lỗi</span>
                     <p className="empty-desc">{error}</p>
@@ -58,7 +59,7 @@ export default function DoctorTable({
 
             {!loading && !error && doctors.length === 0 && (
               <tr>
-                <td colSpan={6} className="empty-cell">
+                <td colSpan={7} className="empty-cell">
                   <div className="empty-wrap">
                     <span className="empty-title">Không có dữ liệu bác sĩ nào</span>
                     <p className="empty-desc">Hệ thống chưa tìm thấy dữ liệu phù hợp với bộ lọc hiện tại.</p>
@@ -86,6 +87,13 @@ export default function DoctorTable({
                   </td>
                   <td>{doc.licenseNumber || '—'}</td>
                   <td>{doc.hospitalName || 'Bệnh viện Đa khoa MEDLATEC'}</td>
+                  <td>
+                    {doc.isActive !== false ? (
+                      <span className="alert-tag success">Hoạt động</span>
+                    ) : (
+                      <span className="alert-tag danger">Đã khóa</span>
+                    )}
+                  </td>
                   <td className="doctor-action-cell">
                     <button
                       type="button"
@@ -98,7 +106,7 @@ export default function DoctorTable({
                     <button
                       type="button"
                       className="btn-icon btn-danger"
-                      title="Xóa bác sĩ"
+                      title="Xóa hồ sơ bác sĩ"
                       onClick={() => onOpenDelete(doc)}
                     >
                       <IconTrash size={14} />

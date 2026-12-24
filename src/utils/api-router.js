@@ -17,6 +17,7 @@ export const userManagerRouter = {
   changePassword: '/api/v1/users/change-password',
   getById: (id) => `/api/v1/users/${id}`,
   update: '/api/v1/users/update',
+  lock: (id) => `/api/v1/users/${id}/lock`,
   delete: (id) => `/api/v1/users/${id}`,
 };
 

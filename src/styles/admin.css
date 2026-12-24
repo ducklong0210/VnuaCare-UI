@@ -423,6 +423,11 @@
   border-color: #fecaca;
 }
 
+.btn-icon:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 /* Empty State chuẩn phần mềm */
 .empty-cell {
   padding: 60px 20px !important;

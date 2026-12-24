@@ -55,11 +55,21 @@ export async function updateUserApi(data) {
   return result?.data ?? result;
 }
 
-// Xóa người dùng theo ID
+// Khóa hoặc mở khóa tài khoản người dùng theo ID (PUT /api/v1/users/{id}/lock)
+export async function lockUserApi(id, isActive = false) {
+  const result = await apiRequest(userManagerRouter.lock(id), {
+    method: METHODS.PUT,
+    body: { isActive },
+    defaultError: isActive ? 'Lỗi khi mở khóa tài khoản người dùng' : 'Lỗi khi khóa tài khoản người dùng',
+  });
+  return result?.data ?? result;
+}
+
+// Xóa vĩnh viễn người dùng theo ID (DELETE /api/v1/users/{id})
 export async function deleteUserApi(id) {
   const result = await apiRequest(userManagerRouter.delete(id), {
     method: METHODS.DELETE,
-    defaultError: 'Lỗi khi xóa người dùng',
+    defaultError: 'Lỗi khi xóa vĩnh viễn người dùng',
   });
   return result?.data ?? result;
 }

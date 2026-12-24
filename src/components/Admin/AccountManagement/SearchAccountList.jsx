@@ -51,9 +51,15 @@ export default function SearchAccountList() {
     const [formData, setFormData] = useState(INITIAL_FORM);// Đối tượng lưu dữ liệu các ô nhập trong modal Thêm/Sửa tài khoản
         
 
-    // Quản lý Modal xác nhận xóa
-    const [deletingUser, setDeletingUser] = useState(null); // Đối tượng tài khoản đang chờ xác nhận xóa (null = đóng hộp thoại)
-    const [deleteLoading, setDeleteLoading] = useState(false); // Trạng thái đang gọi API xóa tài khoản
+    // Quản lý Modal xác nhận khóa / mở khóa tài khoản
+    const [lockingUser, setLockingUser] = useState(null); // Đối tượng tài khoản đang chờ xác nhận khóa/mở khóa
+    const [lockLoading, setLockLoading] = useState(false); // Trạng thái đang gọi API khóa/mở khóa
+    const [lockError, setLockError] = useState(''); // Thông báo lỗi hiển thị trong modal khóa/mở khóa
+
+    // Quản lý Modal xác nhận xóa vĩnh viễn
+    const [deletingUser, setDeletingUser] = useState(null); // Đối tượng tài khoản đang chờ xác nhận xóa vĩnh viễn (null = đóng hộp thoại)
+    const [deleteLoading, setDeleteLoading] = useState(false); // Trạng thái đang gọi API xóa vĩnh viễn tài khoản
+    const [deleteError, setDeleteError] = useState(''); // Thông báo lỗi hiển thị trong modal xóa (VD: bị chặn vì có hồ sơ y tế)
 
     // Trễ 300ms khi gõ từ khóa tìm kiếm để giảm số request gửi lên Backend
     useEffect(() => {
@@ -172,26 +178,78 @@ export default function SearchAccountList() {
         }
     };
 
-    // Mở hộp thoại xác nhận xóa trên màn hình
-    const handleOpenDelete = (user) => {
-        setDeletingUser({ userId: user.userId, username: user.username });
+    // Mở hộp thoại xác nhận khóa hoặc mở khóa tài khoản
+    const handleOpenLock = (user) => {
+        setLockError('');
+        setLockingUser({
+            userId: user.userId,
+            username: user.username,
+            nextIsActive: !user.isActive,
+        });
     };
 
-    // Thực hiện xóa sau khi xác nhận
+    // Thực hiện khóa / mở khóa sau khi xác nhận
+    const handleConfirmLock = async () => {
+        if (!lockingUser) return;
+        setLockLoading(true);
+        setLockError('');
+
+        try {
+            await AccountService.lockAccount(lockingUser.userId, lockingUser.nextIsActive);
+            showToast(
+                lockingUser.nextIsActive
+                    ? `Đã mở khóa tài khoản "${lockingUser.username}" thành công!`
+                    : `Đã khóa tài khoản "${lockingUser.username}" thành công!`
+            );
+            setLockingUser(null);
+            setRefreshKey((currentKey) => currentKey + 1);
+        } catch (err) {
+            setLockError(err.message || 'Không thể cập nhật trạng thái khóa tài khoản này');
+        } finally {
+            setLockLoading(false);
+        }
+    };
+
+    // Mở hộp thoại xác nhận xóa vĩnh viễn trên màn hình
+    const handleOpenDelete = (user) => {
+        setDeleteError('');
+        setDeletingUser({
+            userId: user.userId,
+            username: user.username,
+            isActive: Boolean(user.isActive),
+        });
+    };
+
+    // Thực hiện xóa vĩnh viễn sau khi xác nhận
     const handleConfirmDelete = async () => {
         if (!deletingUser) return;
         setDeleteLoading(true);
+        setDeleteError('');
 
         try {
             await AccountService.deleteAccount(deletingUser.userId);
-            showToast(`Đã xóa tài khoản "${deletingUser.username}" thành công!`);
+            showToast(`Đã xóa vĩnh viễn tài khoản "${deletingUser.username}" thành công!`);
             setDeletingUser(null);
             setRefreshKey((currentKey) => currentKey + 1);
         } catch (err) {
-            showToast(err.message || 'Không thể xóa tài khoản này');
+            setDeleteError(err.message || 'Không thể xóa vĩnh viễn tài khoản này');
         } finally {
             setDeleteLoading(false);
         }
+    };
+
+    // Chuyển nhanh từ modal Xóa bị chặn sang Khóa tài khoản
+    const handleSwitchDeleteToLock = () => {
+        if (!deletingUser) return;
+        const target = deletingUser;
+        setDeletingUser(null);
+        setDeleteError('');
+        setLockError('');
+        setLockingUser({
+            userId: target.userId,
+            username: target.username,
+            nextIsActive: false,
+        });
     };
 
     // Đặt lại bộ lọc
@@ -253,6 +311,7 @@ export default function SearchAccountList() {
                     loading={loading}
                     error={error}
                     onOpenEdit={handleOpenEdit}
+                    onOpenLock={handleOpenLock}
                     onOpenDelete={handleOpenDelete}
                     pageNumber={pageNumber}
                     pageSize={pageSize}
@@ -279,13 +338,80 @@ export default function SearchAccountList() {
                 modalError={modalError}
             />
 
-            {/* Modal Xác nhận Xóa tài khoản */}
+            {/* Modal Xác nhận Khóa / Mở khóa tài khoản */}
+            {lockingUser && (
+                <div className="modal-backdrop">
+                    <div className="modal-card user-delete-modal-card">
+                        <div className="modal-head">
+                            <span
+                                className={`modal-title-text ${
+                                    lockingUser.nextIsActive ? 'user-unlock-modal-title' : 'user-lock-modal-title'
+                                }`}
+                            >
+                                {lockingUser.nextIsActive ? 'Xác nhận mở khóa tài khoản' : 'Xác nhận khóa tài khoản'}
+                            </span>
+                            <button
+                                type="button"
+                                className="modal-x"
+                                onClick={() => setLockingUser(null)}
+                            >
+                                <IconClose size={16} />
+                            </button>
+                        </div>
+
+                        <div className="modal-content">
+                            {lockError && (
+                                <div className="alert-tag danger user-modal-alert">
+                                    {lockError}
+                                </div>
+                            )}
+                            <p className="user-delete-modal-text">
+                                Bạn có chắc chắn muốn{' '}
+                                <strong>{lockingUser.nextIsActive ? 'mở khóa' : 'khóa'}</strong> tài khoản{' '}
+                                <strong>&quot;{lockingUser.username}&quot;</strong> không?
+                            </p>
+                            <p className={lockingUser.nextIsActive ? 'user-unlock-modal-note' : 'user-lock-modal-note'}>
+                                {lockingUser.nextIsActive
+                                    ? 'Tài khoản sẽ được kích hoạt lại và có thể đăng nhập vào hệ thống.'
+                                    : 'Tài khoản sẽ bị thu hồi phiên đăng nhập hiện tại và không thể truy cập hệ thống, nhưng toàn bộ dữ liệu liên quan vẫn được giữ nguyên.'}
+                            </p>
+                        </div>
+
+                        <div className="modal-foot">
+                            <button
+                                type="button"
+                                className="btn btn-outline"
+                                onClick={() => setLockingUser(null)}
+                                disabled={lockLoading}
+                            >
+                                Hủy
+                            </button>
+                            <button
+                                type="button"
+                                className={`btn ${
+                                    lockingUser.nextIsActive ? 'user-unlock-confirm-btn' : 'user-lock-confirm-btn'
+                                }`}
+                                onClick={handleConfirmLock}
+                                disabled={lockLoading}
+                            >
+                                {lockLoading
+                                    ? 'Đang xử lý...'
+                                    : lockingUser.nextIsActive
+                                      ? 'Xác nhận mở khóa'
+                                      : 'Xác nhận khóa'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Modal Xác nhận Xóa vĩnh viễn tài khoản */}
             {deletingUser && (
                 <div className="modal-backdrop">
                     <div className="modal-card user-delete-modal-card">
                         <div className="modal-head">
                             <span className="modal-title-text user-delete-modal-title">
-                                Xác nhận xóa tài khoản
+                                Xác nhận xóa vĩnh viễn tài khoản
                             </span>
                             <button
                                 type="button"
@@ -297,11 +423,16 @@ export default function SearchAccountList() {
                         </div>
 
                         <div className="modal-content">
+                            {deleteError && (
+                                <div className="alert-tag danger user-modal-alert">
+                                    {deleteError}
+                                </div>
+                            )}
                             <p className="user-delete-modal-text">
-                                Bạn có chắc chắn muốn xóa tài khoản <strong>&quot;{deletingUser.username}&quot;</strong> không?
+                                Bạn có chắc chắn muốn xóa vĩnh viễn tài khoản <strong>&quot;{deletingUser.username}&quot;</strong> không?
                             </p>
                             <p className="user-delete-modal-warn">
-                                ⚠ Hành động này sẽ khóa vĩnh viễn tài khoản người dùng này trong hệ thống.
+                                Lưu ý: Hành động này sẽ xóa hoàn toàn tài khoản khỏi cơ sở dữ liệu và không thể khôi phục. Nếu tài khoản đang gắn hồ sơ khám y tế, hãy dùng chức năng Khóa tài khoản thay thế.
                             </p>
                         </div>
 
@@ -314,13 +445,23 @@ export default function SearchAccountList() {
                             >
                                 Hủy
                             </button>
+                            {deleteError && deletingUser.isActive && (
+                                <button
+                                    type="button"
+                                    className="btn user-lock-confirm-btn"
+                                    onClick={handleSwitchDeleteToLock}
+                                    disabled={deleteLoading}
+                                >
+                                    Khóa tài khoản thay thế
+                                </button>
+                            )}
                             <button
                                 type="button"
                                 className="btn user-delete-confirm-btn"
                                 onClick={handleConfirmDelete}
                                 disabled={deleteLoading}
                             >
-                                {deleteLoading ? 'Đang xóa...' : 'Xác nhận xóa'}
+                                {deleteLoading ? 'Đang xóa...' : 'Xóa vĩnh viễn'}
                             </button>
                         </div>
                     </div>

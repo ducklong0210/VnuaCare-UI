@@ -61,6 +61,7 @@ export default function SearchDoctorList() {
     // Quản lý Modal xác nhận xóa bác sĩ
     const [deletingDoctor, setDeletingDoctor] = useState(null); // Đối tượng bác sĩ đang chờ xác nhận xóa (null = đóng hộp thoại)
     const [deleteLoading, setDeleteLoading] = useState(false); // Trạng thái đang gọi API xóa bác sĩ
+    const [deleteError, setDeleteError] = useState(''); // Lỗi hiển thị bên trong hộp thoại xác nhận xóa
 
     // Tải danh mục Chuyên khoa và User (Role: DOCTOR) khi mở màn hình
     useEffect(() => {
@@ -244,6 +245,7 @@ export default function SearchDoctorList() {
 
     // Mở hộp thoại xác nhận xóa bác sĩ
     const handleOpenDelete = (doc) => {
+        setDeleteError('');
         setDeletingDoctor({
             doctorId: doc.doctorId,
             doctorCode: doc.doctorCode,
@@ -251,18 +253,19 @@ export default function SearchDoctorList() {
         });
     };
 
-    // Xác nhận xóa bác sĩ
+    // Xác nhận xóa vĩnh viễn hồ sơ bác sĩ
     const handleConfirmDelete = async () => {
         if (!deletingDoctor) return;
         setDeleteLoading(true);
+        setDeleteError('');
 
         try {
             await DoctorService.deleteDoctor(deletingDoctor.doctorId);
-            showToast(`Đã xóa bác sĩ "${deletingDoctor.fullName}" thành công!`);
+            showToast(`Đã xóa hồ sơ bác sĩ "${deletingDoctor.fullName}" thành công!`);
             setDeletingDoctor(null);
             setRefreshKey((currentKey) => currentKey + 1);
         } catch (err) {
-            showToast(err.message || 'Không thể xóa bác sĩ này');
+            setDeleteError(err.message || 'Không thể xóa hồ sơ bác sĩ này');
         } finally {
             setDeleteLoading(false);
         }
@@ -357,7 +360,7 @@ export default function SearchDoctorList() {
                 doctors={assignedDoctors.length > 0 ? assignedDoctors : doctors}
             />
 
-            {/* Modal Xác nhận Xóa bác sĩ */}
+            {/* Modal Xác nhận Xóa hồ sơ bác sĩ */}
             {deletingDoctor && (
                 <div className="modal-backdrop">
                     <div className="modal-card doctor-delete-modal-card">
@@ -375,11 +378,16 @@ export default function SearchDoctorList() {
                         </div>
 
                         <div className="modal-content">
+                            {deleteError && (
+                                <div className="alert-tag danger doctor-modal-alert">
+                                    {deleteError}
+                                </div>
+                            )}
                             <p className="doctor-delete-modal-text">
                                 Bạn có chắc chắn muốn xóa hồ sơ bác sĩ <strong>&quot;{deletingDoctor.fullName}&quot;</strong> (Mã BS: {deletingDoctor.doctorCode}) không?
                             </p>
                             <p className="doctor-delete-modal-warn">
-                                ⚠ Hành động này sẽ khóa hồ sơ và tài khoản của bác sĩ này.
+                                Lưu ý: Thao tác này xóa vĩnh viễn hồ sơ bác sĩ (chỉ áp dụng khi chưa tham gia khám hoặc ký kết luận y tế). Tài khoản đăng nhập vẫn được giữ tại mục Quản lý người dùng để bạn chủ động khóa hoặc xóa.
                             </p>
                         </div>
 

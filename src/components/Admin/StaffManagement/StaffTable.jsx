@@ -34,13 +34,14 @@ export default function StaffTable({
                             <th className="staff-th-dept">Đơn vị / Khoa</th>
                             <th className="staff-th-title">Chức vụ / Học vị</th>
                             <th className="staff-th-phone">Số điện thoại</th>
+                            <th className="staff-th-status">Trạng thái</th>
                             <th className="staff-th-action">Thao tác</th>
                         </tr>
                     </thead>
                     <tbody>
                         {loading && (
                             <tr>
-                                <td colSpan={8} className="empty-cell">
+                                <td colSpan={9} className="empty-cell">
                                     <div className="empty-wrap">
                                         <span className="empty-title">Đang tải dữ liệu cán bộ...</span>
                                     </div>
@@ -50,7 +51,7 @@ export default function StaffTable({
 
                         {!loading && error && (
                             <tr>
-                                <td colSpan={8} className="empty-cell">
+                                <td colSpan={9} className="empty-cell">
                                     <div className="empty-wrap">
                                         <span className="empty-title text-danger">Đã xảy ra lỗi</span>
                                         <p className="empty-desc">{error}</p>
@@ -61,7 +62,7 @@ export default function StaffTable({
 
                         {!loading && !error && staffs.length === 0 && (
                             <tr>
-                                <td colSpan={8} className="empty-cell">
+                                <td colSpan={9} className="empty-cell">
                                     <div className="empty-wrap">
                                         <span className="empty-title">Không có dữ liệu cán bộ nào</span>
                                         <p className="empty-desc">Hệ thống chưa tìm thấy dữ liệu phù hợp với bộ lọc hiện tại.</p>
@@ -114,6 +115,13 @@ export default function StaffTable({
                                         </div>
                                     </td>
                                     <td>{staff.phoneNumber || '—'}</td>
+                                    <td>
+                                        {staff.isActive !== false ? (
+                                            <span className="alert-tag success">Hoạt động</span>
+                                        ) : (
+                                            <span className="alert-tag danger">Đã khóa</span>
+                                        )}
+                                    </td>
                                     <td className="staff-action-cell">
                                         <button
                                             type="button"
@@ -126,7 +134,7 @@ export default function StaffTable({
                                         <button
                                             type="button"
                                             className="btn-icon btn-danger"
-                                            title="Xóa cán bộ"
+                                            title="Xóa hồ sơ cán bộ"
                                             onClick={() => onOpenDelete(staff)}
                                         >
                                             <IconTrash size={14} />

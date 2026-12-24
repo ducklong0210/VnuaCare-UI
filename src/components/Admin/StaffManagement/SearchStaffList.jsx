@@ -66,6 +66,7 @@ export default function SearchStaffList() {
     // Quản lý Modal xác nhận xóa cán bộ
     const [deletingStaff, setDeletingStaff] = useState(null); // Đối tượng cán bộ đang chờ xác nhận xóa (null = đóng hộp thoại)
     const [deleteLoading, setDeleteLoading] = useState(false); // Trạng thái đang gọi API xóa cán bộ
+    const [deleteError, setDeleteError] = useState(''); // Lỗi hiển thị bên trong hộp thoại xác nhận xóa
 
     // Tải danh mục Khoa / Phòng ban và User khi mở màn hình
     useEffect(() => {
@@ -273,6 +274,7 @@ export default function SearchStaffList() {
 
     // Mở hộp thoại xác nhận xóa cán bộ
     const handleOpenDelete = (staff) => {
+        setDeleteError('');
         setDeletingStaff({
             staffId: staff.staffId,
             staffCode: staff.staffCode,
@@ -280,18 +282,19 @@ export default function SearchStaffList() {
         });
     };
 
-    // Xác nhận xóa cán bộ
+    // Xác nhận xóa vĩnh viễn hồ sơ cán bộ
     const handleConfirmDelete = async () => {
         if (!deletingStaff) return;
         setDeleteLoading(true);
+        setDeleteError('');
 
         try {
             await StaffService.deleteStaff(deletingStaff.staffId);
-            showToast(`Đã xóa cán bộ "${deletingStaff.fullName}" thành công!`);
+            showToast(`Đã xóa hồ sơ cán bộ "${deletingStaff.fullName}" thành công!`);
             setDeletingStaff(null);
             setRefreshKey((currentKey) => currentKey + 1);
         } catch (err) {
-            showToast(err.message || 'Không thể xóa cán bộ này');
+            setDeleteError(err.message || 'Không thể xóa hồ sơ cán bộ này');
         } finally {
             setDeleteLoading(false);
         }
@@ -386,7 +389,7 @@ export default function SearchStaffList() {
                 staffs={assignedStaffs.length > 0 ? assignedStaffs : staffs}
             />
 
-            {/* Modal Xác nhận Xóa cán bộ */}
+            {/* Modal Xác nhận Xóa hồ sơ cán bộ */}
             {deletingStaff && (
                 <div className="modal-backdrop">
                     <div className="modal-card staff-delete-modal-card">
@@ -404,11 +407,16 @@ export default function SearchStaffList() {
                         </div>
 
                         <div className="modal-content">
+                            {deleteError && (
+                                <div className="alert-tag danger staff-modal-alert">
+                                    {deleteError}
+                                </div>
+                            )}
                             <p className="staff-delete-modal-text">
                                 Bạn có chắc chắn muốn xóa hồ sơ cán bộ <strong>&quot;{deletingStaff.fullName}&quot;</strong> (Mã CB: {deletingStaff.staffCode}) không?
                             </p>
                             <p className="staff-delete-modal-warn">
-                                ⚠ Hành động này sẽ khóa hồ sơ và tài khoản của cán bộ này.
+                                Lưu ý: Thao tác này xóa vĩnh viễn hồ sơ cán bộ (chỉ áp dụng khi chưa phát sinh hồ sơ khám sức khỏe). Tài khoản đăng nhập vẫn được giữ tại mục Quản lý người dùng để bạn chủ động khóa hoặc xóa.
                             </p>
                         </div>
 

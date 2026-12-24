@@ -1,15 +1,16 @@
 //
 // Bảng hiển thị danh sách Tài khoản người dùng kèm thanh phân trang
-// Hiển thị tên đăng nhập, email, vai trò, trạng thái, ngày tạo cùng các nút sửa và xóa
+// Hiển thị tên đăng nhập, email, vai trò, trạng thái, ngày tạo cùng các nút sửa, khóa/mở khóa và xóa vĩnh viễn
 //
 
-import { IconEdit, IconTrash } from '../../SupportAgent/Icons.jsx';
-import {ROLE_LABELS} from '../../../utils/index.js';
+import { IconEdit, IconLock, IconUnlock, IconTrash } from '../../SupportAgent/Icons.jsx';
+import { ROLE_LABELS } from '../../../utils/index.js';
 export default function AccountTable({
   users = [],
   loading = false,
   error = null,
   onOpenEdit,
+  onOpenLock,
   onOpenDelete,
   pageNumber = 1,
   pageSize = 10,
@@ -32,7 +33,7 @@ export default function AccountTable({
               <th style={{ width: '160px' }}>Vai trò</th>
               <th style={{ width: '140px' }}>Trạng thái</th>
               <th style={{ width: '160px' }}>Ngày tạo</th>
-              <th style={{ width: '120px', textAlign: 'center' }}>Thao tác</th>
+              <th style={{ width: '150px', textAlign: 'center' }}>Thao tác</th>
             </tr>
           </thead>
           <tbody>
@@ -91,7 +92,7 @@ export default function AccountTable({
                       ? new Date(u.createdAt).toLocaleDateString('vi-VN')
                       : '—'}
                   </td>
-                  <td style={{ textAlign: 'center' }}>
+                  <td style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>
                     <button
                       type="button"
                       className="btn-icon"
@@ -102,8 +103,16 @@ export default function AccountTable({
                     </button>
                     <button
                       type="button"
+                      className={`btn-icon ${u.isActive ? 'user-btn-lock' : 'user-btn-unlock'}`}
+                      title={u.isActive ? 'Khóa tài khoản' : 'Mở khóa tài khoản'}
+                      onClick={() => onOpenLock(u)}
+                    >
+                      {u.isActive ? <IconLock size={14} /> : <IconUnlock size={14} />}
+                    </button>
+                    <button
+                      type="button"
                       className="btn-icon btn-danger"
-                      title="Xóa tài khoản"
+                      title="Xóa vĩnh viễn tài khoản"
                       onClick={() => onOpenDelete(u)}
                     >
                       <IconTrash size={14} />

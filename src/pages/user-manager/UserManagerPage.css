@@ -84,6 +84,73 @@
   background-color: #b91c1c;
 }
 
+/* Nút và Modal Khóa / Mở khóa tài khoản */
+.user-btn-lock {
+  color: #d97706;
+  border-color: #fde68a;
+  background-color: #fffbeb;
+}
+
+.user-btn-lock:hover {
+  background-color: #fef3c7;
+  color: #b45309;
+  border-color: #f59e0b;
+}
+
+.user-btn-unlock {
+  color: #059669;
+  border-color: #a7f3d0;
+  background-color: #ecfdf5;
+}
+
+.user-btn-unlock:hover {
+  background-color: #d1fae5;
+  color: #047857;
+  border-color: #10b981;
+}
+
+.user-lock-modal-title {
+  color: #b45309;
+}
+
+.user-unlock-modal-title {
+  color: #047857;
+}
+
+.user-lock-modal-note {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: #b45309;
+  line-height: 1.5;
+}
+
+.user-unlock-modal-note {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: #047857;
+  line-height: 1.5;
+}
+
+.user-lock-confirm-btn {
+  background-color: #d97706;
+  color: #ffffff;
+  border-color: #d97706;
+}
+
+.user-lock-confirm-btn:hover {
+  background-color: #b45309;
+}
+
+.user-unlock-confirm-btn {
+  background-color: #059669;
+  color: #ffffff;
+  border-color: #059669;
+}
+
+.user-unlock-confirm-btn:hover {
+  background-color: #047857;
+}
+
 @media (max-width: 768px) {
   .user-pagination-wrapper {
     flex-wrap: wrap;
